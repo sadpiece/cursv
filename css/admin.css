@@ -1,0 +1,191 @@
+/* Вкладки адмін-панелі */
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 25px;
+  border-bottom: 2px solid #ced4da;
+  padding-bottom: 10px;
+}
+
+.tab-btn {
+  padding: 10px 20px;
+  background-color: #ffffff;
+  color: #343a40;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.tab-btn:hover {
+  background-color: #e9ecef;
+}
+
+.tab-btn.active {
+  background-color: #e67e22;
+  color: #ffffff;
+  border-color: #e67e22;
+}
+
+.admin-panel {
+  display: none;
+}
+
+.admin-panel.active {
+  display: block;
+}
+
+/* Блоки та статистика */
+.admin-box {
+  background-color: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 5px;
+  padding: 25px 30px;
+  margin-bottom: 30px;
+}
+
+.admin-box h2 {
+  margin-bottom: 15px;
+  color: #212529;
+  font-size: 20px;
+}
+
+.admin-box p {
+  margin-bottom: 15px;
+  color: #555555;
+  line-height: 1.5;
+}
+
+/* Форми в адмінці */
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px 20px;
+}
+
+.admin-form-grid .form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 5px;
+}
+
+.admin-form-grid .form-group input,
+.admin-form-grid .form-group select {
+  margin-top: auto;
+}
+
+.admin-box select, .admin-box textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.admin-box select:focus, .admin-box textarea:focus {
+  outline: none;
+  border-color: #e67e22;
+}
+
+.admin-box .form-group label {
+  display: inline-block;
+  margin-right: 15px;
+}
+
+.admin-form-grid .form-group label,
+.admin-box > form > .form-group > label[for] {
+  display: block;
+}
+
+.admin-subtitle {
+  margin-bottom: 15px;
+  font-size: 20px;
+  color: #343a40;
+}
+
+/* Таблиці */
+.table-box {
+  background-color: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 5px;
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 600px;
+}
+
+.admin-table th, .admin-table td {
+  padding: 12px 15px;
+  border-bottom: 1px solid #e0e0e0;
+  text-align: left;
+  font-size: 14px;
+  vertical-align: middle;
+  max-width: 240px;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.admin-table td:last-child {
+  max-width: none;
+  white-space: nowrap;
+}
+
+.admin-table th {
+  background-color: #343a40;
+  color: #ffffff;
+}
+
+.admin-table tr:hover td {
+  background-color: #f8f9fa;
+}
+
+/* Кнопки дій */
+.btn-small {
+  display: inline-block;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: bold;
+  color: #ffffff;
+  text-decoration: none;
+  margin-right: 5px;
+}
+
+.btn-edit {
+  background-color: #343a40;
+}
+
+.btn-edit:hover {
+  background-color: #e67e22;
+}
+
+.btn-delete {
+  background-color: #c0392b;
+}
+
+.btn-delete:hover {
+  background-color: #a93226;
+}
+
+.btn-view {
+  background-color: #2f3542;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.btn-view:hover {
+  background-color: #1e222b;
+}
+
+.admin-box .filter-bar select {
+  width: auto;
+  padding: 8px 12px;
+}
