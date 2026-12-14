@@ -111,7 +111,7 @@ if ($totalCategories > 0) {
                 <td>" . $productsCount . "</td>
                 <td>
                   <a href='editCategory.php?id=" . $categoryId . "' class='btn-small btn-edit'>Редагувати</a>
-                  <form action='deleteCategory.php' method='POST' style='display:inline;' class='confirm-delete-form' data-confirm='" . htmlspecialchars($confirmMsg, ENT_QUOTES, "UTF-8") . "'>
+                  <form action='deleteCategory.php' method='POST' class='confirm-delete-form' data-confirm='" . htmlspecialchars($confirmMsg, ENT_QUOTES, "UTF-8") . "'>
                     <input type='hidden' name='id' value='" . $categoryId . "' />
                     <button type='submit' class='btn-small btn-delete'>Видалити</button>
                   </form>
@@ -173,12 +173,12 @@ echo "            </select>
 
                 <div class='form-group'>
                   <label for='productSliderDesc'>Текст для слайдера (необов'язково):</label>
-                  <input type='text' id='productSliderDesc' name='productSliderDesc' maxlength='160' ' />
+                  <input type='text' id='productSliderDesc' name='productSliderDesc' maxlength='160' />
                   <p class='error'></p>
                 </div>
               </div>
 
-              <div class='form-group'>
+              <div class='form-group checkbox-group'>
                 <label><input type='checkbox' name='isSlider' value='1' /> Показувати товар у слайдері</label>
                 &nbsp;&nbsp;&nbsp;
                 <label><input type='checkbox' name='isPromo' value='1' /> Позначити як «Хіт продажу»</label>
@@ -290,7 +290,7 @@ if ($totalProducts > 0) {
                 <td>
                   <a href='details.php?id=" . $productId . "' target='_blank' class='btn-small btn-view'>Детальніше</a>
                   <a href='editProduct.php?id=" . $productId . "' class='btn-small btn-edit'>Редагувати</a>
-                  <form action='deleteProduct.php' method='POST' style='display:inline;' class='confirm-delete-form' data-confirm='Видалити цей товар?'>
+                  <form action='deleteProduct.php' method='POST' class='confirm-delete-form' data-confirm='Видалити цей товар?'>
                     <input type='hidden' name='id' value='" . $productId . "' />
                     <button type='submit' class='btn-small btn-delete'>Видалити</button>
                   </form>

@@ -85,25 +85,3 @@ function validateLogin() {
 
   return isValid;
 }
-
-function initAuthValidation() {
-  const regForm = document.getElementById("regForm");
-  if (regForm) {
-    regForm.addEventListener("submit", function (event) {
-      if (!validateRegister()) {
-        event.preventDefault();
-      }
-    });
-  }
-
-  const loginForm = document.getElementById("loginForm");
-  if (loginForm) {
-    loginForm.addEventListener("submit", function (event) {
-      if (!validateLogin()) {
-        event.preventDefault();
-      }
-    });
-  }
-}
-
-document.addEventListener("DOMContentLoaded", initAuthValidation);

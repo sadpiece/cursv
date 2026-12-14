@@ -39,95 +39,6 @@ function executePrepared($db, $sql, $types = "", $params = [])
     }
 }
 
-function validateCategoryData($db, $categoryName, $excludeCategoryId = 0)
-{
-    $nameLen = mb_strlen($categoryName, "UTF-8");
-    if ($nameLen < 2 || $nameLen > 60) {
-        return "Назва категорії має містити від 2 до 60 символів.";
-    }
-
-    if ($excludeCategoryId > 0) {
-        $stmtCheck = executePrepared(
-            $db,
-            "SELECT `category_id` FROM `categories` WHERE LOWER(`category_name`) = LOWER(?) AND `category_id` <> ?",
-            "si",
-            [$categoryName, $excludeCategoryId]
-        );
-    } else {
-        $stmtCheck = executePrepared(
-            $db,
-            "SELECT `category_id` FROM `categories` WHERE LOWER(`category_name`) = LOWER(?)",
-            "s",
-            [$categoryName]
-        );
-    }
-
-    if (!$stmtCheck) {
-        return "Помилка перевірки категорії в базі даних.";
-    }
-
-    $checkResult = mysqli_stmt_get_result($stmtCheck);
-    $isDuplicate = false;
-    if ($checkResult && mysqli_num_rows($checkResult) > 0) {
-        $isDuplicate = true;
-    }
-    mysqli_stmt_close($stmtCheck);
-
-    if ($isDuplicate) {
-        return "Категорія з такою назвою вже існує.";
-    }
-
-    return "";
-}
-
-function validateProductData($db, $productName, $productBrand, $productCategoryId, $productPrice, $productDesc)
-{
-    $nameLen = mb_strlen($productName, "UTF-8");
-    if ($nameLen < 2 || $nameLen > 100) {
-        return "Назва товару має містити від 2 до 100 символів.";
-    }
-
-    $brandLen = mb_strlen($productBrand, "UTF-8");
-    if ($brandLen < 2 || $brandLen > 60) {
-        return "Назва виробника має містити від 2 до 60 символів.";
-    }
-
-    if ($productCategoryId <= 0) {
-        return "Оберіть категорію зі списку.";
-    }
-
-    $stmtCat = executePrepared(
-        $db,
-        "SELECT `category_id` FROM `categories` WHERE `category_id` = ?",
-        "i",
-        [$productCategoryId]
-    );
-    if (!$stmtCat) {
-        return "Помилка перевірки категорії товару.";
-    }
-
-    $catResult = mysqli_stmt_get_result($stmtCat);
-    $catExists = false;
-    if ($catResult && mysqli_num_rows($catResult) > 0) {
-        $catExists = true;
-    }
-    mysqli_stmt_close($stmtCat);
-
-    if (!$catExists) {
-        return "Обраної категорії не існує в базі даних.";
-    }
-
-    if ($productPrice <= 0 || $productPrice > 10000000) {
-        return "Ціна має бути в межах від 0.01 до 10 000 000 грн.";
-    }
-
-    $descLen = mb_strlen($productDesc, "UTF-8");
-    if ($descLen < 5 || $descLen > 2000) {
-        return "Опис товару має містити від 5 до 2000 символів.";
-    }
-
-    return "";
-}
 
 function getProductFormData()
 {
@@ -183,97 +94,6 @@ function getProductFormData()
     ];
 }
 
-function validateProductImage($inputName, $isRequired = true)
-{
-    if (!isset($_FILES[$inputName]) || $_FILES[$inputName]["error"] === UPLOAD_ERR_NO_FILE) {
-        if ($isRequired) {
-            return [
-                "ok" => false,
-                "hasFile" => false,
-                "message" => "Файл зображення не передано."
-            ];
-        }
-        return [
-            "ok" => true,
-            "hasFile" => false
-        ];
-    }
-
-    $fileTmpName = $_FILES[$inputName]["tmp_name"];
-    $errorCode = $_FILES[$inputName]["error"];
-
-    if ($errorCode !== UPLOAD_ERR_OK || !is_uploaded_file($fileTmpName)) {
-        return [
-            "ok" => false,
-            "hasFile" => false,
-            "message" => "Помилка завантаження файлу зображення."
-        ];
-    }
-
-    $limitBytes = 1024 * 1024 * 5;
-    if (filesize($fileTmpName) > $limitBytes) {
-        return [
-            "ok" => false,
-            "hasFile" => false,
-            "message" => "Розмір зображення не повинен перевищувати 5 Мбайт."
-        ];
-    }
-
-    $image = getimagesize($fileTmpName);
-    if ($image === false) {
-        return [
-            "ok" => false,
-            "hasFile" => false,
-            "message" => "Можна завантажувати лише коректні зображення."
-        ];
-    }
-
-    $allowedTypes = [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF, IMAGETYPE_WEBP];
-    if (!in_array($image[2], $allowedTypes, true)) {
-        return [
-            "ok" => false,
-            "hasFile" => false,
-            "message" => "Дозволені формати зображень: JPG, PNG, GIF, WEBP."
-        ];
-    }
-
-    $extension = image_type_to_extension($image[2]);
-    $format = str_replace("jpeg", "jpg", $extension);
-
-    return [
-        "ok" => true,
-        "hasFile" => true,
-        "tmpName" => $fileTmpName,
-        "format" => $format
-    ];
-}
-
-function saveProductImage($fileTmpName, $format, $productId)
-{
-    $uploadDir = __DIR__ . "/upload";
-    if (!is_dir($uploadDir)) {
-        mkdir($uploadDir, 0777, true);
-    }
-
-    $fullFileName = "product" . (int)$productId . $format;
-    $destination = $uploadDir . "/" . $fullFileName;
-
-    if (!move_uploaded_file($fileTmpName, $destination)) {
-        return false;
-    }
-
-    return "upload/" . $fullFileName;
-}
-
-function deleteProductImage($relativePath)
-{
-    if ($relativePath !== "" && strpos($relativePath, "upload/") === 0) {
-        $fullPath = __DIR__ . "/" . $relativePath;
-        if (file_exists($fullPath)) {
-            unlink($fullPath);
-        }
-    }
-}
 
 function requireAdmin()
 {
@@ -309,7 +129,7 @@ function formatPrice($price)
     return $formatted . " грн";
 }
 
-function getProductBadge($isPromo, $price, $oldPrice, $defaultText = "")
+function getProductBadge($isPromo, $price, $oldPrice)
 {
     if ((int)$isPromo === 1) {
         return "Хіт продажу";
@@ -317,7 +137,7 @@ function getProductBadge($isPromo, $price, $oldPrice, $defaultText = "")
     if ($oldPrice !== null && (float)$oldPrice > (float)$price) {
         return "Акція";
     }
-    return $defaultText;
+    return "";
 }
 
 function formatPriceWithOld($price, $oldPrice)

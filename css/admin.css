@@ -58,6 +58,11 @@
   line-height: 1.5;
 }
 
+.admin-box .error {
+  color: #d35400;
+  margin-bottom: 0;
+}
+
 /* Форми в адмінці */
 .admin-form-grid {
   display: grid;
@@ -82,7 +87,6 @@
   border: 1px solid #ced4da;
   border-radius: 4px;
   font-size: 14px;
-  font-family: inherit;
 }
 
 .admin-box select:focus, .admin-box textarea:focus {
@@ -90,14 +94,9 @@
   border-color: #e67e22;
 }
 
-.admin-box .form-group label {
+.checkbox-group label {
   display: inline-block;
   margin-right: 15px;
-}
-
-.admin-form-grid .form-group label,
-.admin-box > form > .form-group > label[for] {
-  display: block;
 }
 
 .admin-subtitle {
@@ -128,7 +127,6 @@
   vertical-align: middle;
   max-width: 240px;
   overflow-wrap: break-word;
-  word-break: break-word;
 }
 
 .admin-table td:last-child {
@@ -143,6 +141,10 @@
 
 .admin-table tr:hover td {
   background-color: #f8f9fa;
+}
+
+.confirm-delete-form {
+  display: inline;
 }
 
 /* Кнопки дій */
@@ -177,8 +179,6 @@
 
 .btn-view {
   background-color: #2f3542;
-  color: #ffffff;
-  text-decoration: none;
 }
 
 .btn-view:hover {
