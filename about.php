@@ -9,60 +9,7 @@ require_once "header.php";
         <div class="about-info">
           <h2>Інтернет-магазин побутової техніки</h2>
           <p>Ми спеціалізуємося на продажі сучасної та надійної побутової техніки для кухні, прибирання оселі та щоденного комфорту. Уся продукція проходить перевірку якості та має офіційну гарантію від виробника.</p>
-
-          <?php
-          $categories = [];
-          $catResult = mysqli_query($db, "SELECT `category_id`, `category_name` FROM `categories` ORDER BY `category_id` ASC");
-          if ($catResult) {
-              while ($row = mysqli_fetch_assoc($catResult)) {
-                  $categories[] = $row;
-              }
-          }
-
-          $brands = [];
-          $brandResult = mysqli_query($db, "SELECT DISTINCT `brand` FROM `products` WHERE `brand` <> '' ORDER BY `brand` ASC");
-          if ($brandResult) {
-              while ($row = mysqli_fetch_assoc($brandResult)) {
-                  $brands[] = htmlspecialchars((string)$row["brand"]);
-              }
-          }
-
-          $totalProducts = 0;
-          $countResult = mysqli_query($db, "SELECT COUNT(*) AS total FROM `products`");
-          if ($countResult) {
-              $countRow = mysqli_fetch_assoc($countResult);
-              if ($countRow) {
-                  $totalProducts = (int)$countRow["total"];
-              }
-          }
-
-          if (count($brands) > 0) {
-              $brandsText = implode(", ", $brands);
-              echo "<p>На сьогодні наш каталог налічує <strong>" . $totalProducts . "</strong> моделей техніки. У нас представлена продукція таких відомих брендів, як " . $brandsText . ".</p>";
-          } else {
-              echo "<p>Наш каталог допомагає швидко підібрати побутову техніку для кухні, дому та догляду за собою за оптимальною ціною.</p>";
-          }
-
-          if (count($categories) > 0) {
-              echo "<p><strong>Доступні категорії каталогу:</strong> ";
-              $catLinks = [];
-
-              foreach ($categories as $cat) {
-                  $catId = (int)$cat["category_id"];
-                  $catName = htmlspecialchars((string)$cat["category_name"]);
-
-                  if ($isLoggedIn) {
-                      $catLinks[] = "<a href='catalog.php?category=" . $catId . "'>" . $catName . "</a>";
-                  } else {
-                      $catLinks[] = $catName;
-                  }
-              }
-
-              echo implode(", ", $catLinks) . ".</p>";
-          }
-
-          mysqli_close($db);
-          ?>
+          <p>Наш каталог допомагає швидко підібрати побутову техніку для кухні, дому та догляду за собою за оптимальною ціною. Зручна навігація та фільтри дозволяють легко порівняти характеристики моделей і знайти оптимальне рішення для щоденних потреб.</p>
 
           <h2>Чому обирають нас</h2>
           <ul>
@@ -84,5 +31,9 @@ require_once "header.php";
 
       <div class="footer">© 2026 Грінченко Д.О.</div>
     </div>
+
+    <?php
+    mysqli_close($db);
+    ?>
   </body>
 </html>

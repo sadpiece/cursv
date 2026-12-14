@@ -1,5 +1,6 @@
 <?php
 require_once "functions.php";
+require_once "connect.php";
 requireAdmin();
 
 $message = "";
@@ -347,14 +348,14 @@ require_once "header.php";
                         </div>
 
                         <div class='form-group'>
-                          <label for='productOldPrice'>Стара ціна (грн, необов'язково):</label>
+                          <label for='productOldPrice'>Стара ціна (необов'язково):</label>
                           <input type='number' id='productOldPrice' name='productOldPrice' step='0.01' min='0.01' max='10000000' value='" . $safeOldPrice . "' placeholder='Немає' />
                           <p class='error' id='productOldPriceError'></p>
                         </div>
 
                         <div class='form-group'>
                           <label for='productSliderDesc'>Текст для слайдера (необов'язково):</label>
-                          <input type='text' id='productSliderDesc' name='productSliderDesc' maxlength='160' value='" . $safeSliderDesc . "' placeholder='Якщо порожньо — візьметься основний опис' />
+                          <input type='text' id='productSliderDesc' name='productSliderDesc' maxlength='160' value='" . $safeSliderDesc . "' />
                           <p class='error'></p>
                         </div>
                       </div>

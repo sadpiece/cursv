@@ -56,7 +56,7 @@ if ($isLoggedIn) {
         <li class="logo">
           <a href="main.php"><img src="upload/logo.jpg" alt="Логотип" /></a>
         </li>
-        <li><a href="main.php">Головна</a></li>
+        <li><a href="about.php">Головна</a></li>
         <?php
         if ($isLoggedIn) {
             echo "<li><a href='catalog.php'>Каталог товарів</a></li>";
@@ -77,7 +77,7 @@ if ($isLoggedIn) {
             }
         }
         ?>
-        <li><a href="about.php">Про нас</a></li>
+        <li><a href="main.php">Вітрина</a></li>
         <?php
         if ($isAdmin) {
             echo "<li><a href='admin.php' class='admin-link'>Адмін-панель</a></li>";

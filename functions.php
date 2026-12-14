@@ -129,29 +129,33 @@ function validateProductData($db, $productName, $productBrand, $productCategoryI
     return "";
 }
 
-function getProductFormData($db)
+function getProductFormData()
 {
     $productName = getPostString("productName");
-    $productBrand = getPostString("productBrand");
-    $productCategoryId = getPostInt("productCategoryId");
-    $rawProductPrice = getPostString("productPrice");
-    $productDesc = getPostString("productDesc");
+    $brand = getPostString("productBrand");
+    $categoryId = getPostInt("productCategoryId");
 
-    if (is_numeric($rawProductPrice)) {
-        $productPrice = (float)$rawProductPrice;
+    $rawPrice = getPostString("productPrice");
+    if (is_numeric($rawPrice)) {
+        $price = (float)$rawPrice;
     } else {
-        $productPrice = 0.0;
+        $price = 0.0;
     }
 
-    $errorMessage = "";
     $rawOldPrice = getPostString("productOldPrice");
-    $oldPriceVal = null;
+    $oldPrice = null;
     if ($rawOldPrice !== "") {
-        if (!is_numeric($rawOldPrice)) {
-            $errorMessage = "Стара ціна має бути коректним числом.";
+        if (is_numeric($rawOldPrice)) {
+            $oldPrice = (float)$rawOldPrice;
         } else {
-            $oldPriceVal = (float)$rawOldPrice;
+            $oldPrice = 0.0;
         }
+    }
+
+    $rawSliderDesc = getPostString("productSliderDesc");
+    $sliderDesc = null;
+    if ($rawSliderDesc !== "") {
+        $sliderDesc = $rawSliderDesc;
     }
 
     $isSlider = 0;
@@ -164,40 +168,18 @@ function getProductFormData($db)
         $isPromo = 1;
     }
 
-    $rawSliderDesc = getPostString("productSliderDesc");
-    $sliderDescVal = null;
-    if ($rawSliderDesc !== "") {
-        $sliderDescVal = mb_substr($rawSliderDesc, 0, 160, "UTF-8");
-    }
-
-    if ($errorMessage === "") {
-        $errorMessage = validateProductData(
-            $db,
-            $productName,
-            $productBrand,
-            $productCategoryId,
-            $productPrice,
-            $productDesc
-        );
-    }
-
-    if ($errorMessage === "" && $oldPriceVal !== null) {
-        if ($oldPriceVal <= $productPrice || $oldPriceVal > 10000000) {
-            $errorMessage = "Стара ціна має бути більшою за поточну ціну (до 10 000 000 грн).";
-        }
-    }
+    $description = str_replace("\r\n", "\n", getPostString("productDesc"));
 
     return [
-        "error" => $errorMessage,
-        "productName" => $productName,
-        "productBrand" => $productBrand,
-        "productCategoryId" => $productCategoryId,
-        "productPrice" => $productPrice,
-        "oldPrice" => $oldPriceVal,
-        "isSlider" => $isSlider,
-        "isPromo" => $isPromo,
-        "sliderDesc" => $sliderDescVal,
-        "productDesc" => $productDesc
+        "product_name" => $productName,
+        "brand" => $brand,
+        "category_id" => $categoryId,
+        "price" => $price,
+        "old_price" => $oldPrice,
+        "slider_desc" => $sliderDesc,
+        "is_slider" => $isSlider,
+        "is_promo" => $isPromo,
+        "description" => $description
     ];
 }
 

@@ -166,14 +166,14 @@ echo "            </select>
                 </div>
 
                 <div class='form-group'>
-                  <label for='productOldPrice'>Стара ціна (грн, необов'язково):</label>
+                  <label for='productOldPrice'>Стара ціна (необов'язково):</label>
                   <input type='number' id='productOldPrice' name='productOldPrice' step='0.01' min='0.01' max='10000000' placeholder='Немає' />
                   <p class='error' id='productOldPriceError'></p>
                 </div>
 
                 <div class='form-group'>
                   <label for='productSliderDesc'>Текст для слайдера (необов'язково):</label>
-                  <input type='text' id='productSliderDesc' name='productSliderDesc' maxlength='160' placeholder='Якщо порожньо — візьметься основний опис' />
+                  <input type='text' id='productSliderDesc' name='productSliderDesc' maxlength='160' ' />
                   <p class='error'></p>
                 </div>
               </div>
