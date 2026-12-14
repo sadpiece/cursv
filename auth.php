@@ -5,13 +5,9 @@ require_once "functions.php";
 
 $message = "";
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $email = mb_strtolower(getPostString("email"), "UTF-8");
-
-    $password = "";
-    if (isset($_POST["password"])) {
-        $password = $_POST["password"];
-    }
+    $password = (string)($_POST["password"] ?? "");
 
     if ($email === "" || trim($password) === "") {
         $message = "Заповніть усі поля форми.";
@@ -73,7 +69,7 @@ mysqli_close($db);
 
         <div class="specs-box">
           <?php
-            echo "<p>" . htmlspecialchars($message) . "</p><br>";
+            echo "<p>" . htmlspecialchars($message, ENT_QUOTES, "UTF-8") . "</p><br>";
             echo "<a href='authform.php' class='btn btn-dark'>Повернутися до авторизації</a>";
           ?>
         </div>

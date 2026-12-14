@@ -1,7 +1,7 @@
 <?php
 require_once "functions.php";
-require_once "connect.php";
 requireAdmin();
+require_once "connect.php";
 
 $message = "";
 
@@ -90,9 +90,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                 if ($isDeleted) {
                     foreach ($imagesToDelete as $imgPath) {
-                        if (strpos($imgPath, "uploads/") === 0 && strpos($imgPath, "..") === false && is_file($imgPath)) {
-                            unlink($imgPath);
-                        }
+                        deleteProductImage($imgPath);
                     }
 
                     mysqli_close($db);

@@ -10,24 +10,26 @@ if (isset($_GET["category"])) {
     $selectedCategory = (int)$_GET["category"];
 }
 
-$categoriesSql = "SELECT category_id, category_name
-                  FROM categories
-                  ORDER BY category_id ASC";
-$categoriesResult = mysqli_query($db, $categoriesSql);
+if (isset($navCategories)) {
+    $categories = $navCategories;
+} else {
+    $categoriesSql = "SELECT category_id, category_name
+                      FROM categories
+                      ORDER BY category_id ASC";
+    $categoriesResult = mysqli_query($db, $categoriesSql);
 
-$categories = [];
-if ($categoriesResult) {
-    while ($categoryRow = mysqli_fetch_assoc($categoriesResult)) {
-        $categories[] = $categoryRow;
+    $categories = [];
+    if ($categoriesResult) {
+        while ($categoryRow = mysqli_fetch_assoc($categoriesResult)) {
+            $categories[] = $categoryRow;
+        }
     }
 }
 
-$productsSql = "SELECT products.product_id, products.product_name, products.brand, products.category_id,
-                       products.price, products.old_price, products.is_promo, products.image,
-                       categories.category_name
+$productsSql = "SELECT product_id, product_name, brand, category_id,
+                       price, old_price, is_promo, image
                 FROM products
-                LEFT JOIN categories ON products.category_id = categories.category_id
-                ORDER BY products.product_id ASC";
+                ORDER BY product_id ASC";
 $productsResult = mysqli_query($db, $productsSql);
 
 $products = [];

@@ -39,7 +39,6 @@ function executePrepared($db, $sql, $types = "", $params = [])
     }
 }
 
-
 function getProductFormData()
 {
     $productName = getPostString("productName");
@@ -94,6 +93,95 @@ function getProductFormData()
     ];
 }
 
+function uploadProductImage($file)
+{
+    if (!is_array($file) || !isset($file["error"]) || $file["error"] === UPLOAD_ERR_NO_FILE) {
+        return [
+            "success" => false,
+            "path" => "",
+            "error" => "Оберіть фото товару."
+        ];
+    }
+
+    if ($file["error"] !== UPLOAD_ERR_OK) {
+        return [
+            "success" => false,
+            "path" => "",
+            "error" => "Помилка завантаження файлу зображення."
+        ];
+    }
+
+    $maxBytes = 5 * 1024 * 1024;
+    $tmpPath = isset($file["tmp_name"]) ? (string)$file["tmp_name"] : "";
+    $fileSize = isset($file["size"]) ? (int)$file["size"] : 0;
+
+    $allowedMimeTypes = [
+        "image/jpeg" => "jpg",
+        "image/png" => "png",
+        "image/webp" => "webp",
+        "image/gif" => "gif"
+    ];
+
+    $detectedMime = "";
+    if ($tmpPath !== "" && is_uploaded_file($tmpPath)) {
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        if ($finfo) {
+            $mimeResult = finfo_file($finfo, $tmpPath);
+            if (is_string($mimeResult)) {
+                $detectedMime = $mimeResult;
+            }
+            finfo_close($finfo);
+        }
+    }
+
+    if ($fileSize <= 0 || $fileSize > $maxBytes) {
+        return [
+            "success" => false,
+            "path" => "",
+            "error" => "Розмір зображення не повинен перевищувати 5 Мбайт."
+        ];
+    }
+
+    if (!isset($allowedMimeTypes[$detectedMime])) {
+        return [
+            "success" => false,
+            "path" => "",
+            "error" => "Дозволено завантажувати лише зображення формату JPG, PNG, WEBP або GIF."
+        ];
+    }
+
+    $uploadDir = "uploads";
+    if (!is_dir($uploadDir)) {
+        mkdir($uploadDir, 0755, true);
+    }
+
+    $extension = $allowedMimeTypes[$detectedMime];
+    $fileName = uniqid("prod_", true) . "." . $extension;
+    $targetPath = $uploadDir . "/" . $fileName;
+
+    if (!move_uploaded_file($tmpPath, $targetPath)) {
+        return [
+            "success" => false,
+            "path" => "",
+            "error" => "Не вдалося зберегти файл зображення на сервері."
+        ];
+    }
+
+    return [
+        "success" => true,
+        "path" => $targetPath,
+        "error" => ""
+    ];
+}
+
+function deleteProductImage($imagePath)
+{
+    $path = trim((string)$imagePath);
+    if ($path !== "" && strpos($path, "uploads/") === 0 && strpos($path, "..") === false && is_file($path)) {
+        return unlink($path);
+    }
+    return false;
+}
 
 function requireAdmin()
 {

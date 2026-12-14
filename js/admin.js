@@ -127,6 +127,7 @@ function validateProductForm(isEdit = false) {
 
   if (imageInput) {
     const maxBytes = 5 * 1024 * 1024;
+    const allowedMimeTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
     if (!isEdit && imageInput.files.length === 0) {
       document.getElementById("productImageError").textContent = "Оберіть фото товару.";
@@ -134,8 +135,8 @@ function validateProductForm(isEdit = false) {
     } else if (imageInput.files.length > 0) {
       const file = imageInput.files[0];
 
-      if (!file.type.startsWith("image/")) {
-        document.getElementById("productImageError").textContent = "Можна завантажувати лише зображення.";
+      if (!allowedMimeTypes.includes(file.type)) {
+        document.getElementById("productImageError").textContent = "Дозволено завантажувати лише зображення формату JPG, PNG, WEBP або GIF.";
         isValid = false;
       } else if (file.size > maxBytes) {
         document.getElementById("productImageError").textContent = "Розмір зображення не повинен перевищувати 5 Мбайт.";

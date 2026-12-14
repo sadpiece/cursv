@@ -13,7 +13,7 @@ if (isset($_SESSION["user_id"])) {
     $isLoggedIn = true;
 
     if (isset($_SESSION["user_name"])) {
-        $userName = htmlspecialchars((string)$_SESSION["user_name"]);
+        $userName = htmlspecialchars((string)$_SESSION["user_name"], ENT_QUOTES, "UTF-8");
     }
 
     if (isset($_SESSION["role"]) && (int)$_SESSION["role"] === 1) {
@@ -27,7 +27,7 @@ if (!isset($pageTitle) || trim((string)$pageTitle) === "") {
 
 $extraCssHtml = "";
 if (isset($extraCss) && trim((string)$extraCss) !== "") {
-    $extraCssHtml = "\n    <link rel=\"stylesheet\" href=\"" . htmlspecialchars((string)$extraCss) . "\" />";
+    $extraCssHtml = "\n    <link rel=\"stylesheet\" href=\"" . htmlspecialchars((string)$extraCss, ENT_QUOTES, "UTF-8") . "\" />";
 }
 
 $navCategories = [];
@@ -46,7 +46,7 @@ if ($isLoggedIn) {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title><?php echo htmlspecialchars((string)$pageTitle); ?></title>
+    <title><?php echo htmlspecialchars((string)$pageTitle, ENT_QUOTES, "UTF-8"); ?></title>
     <link rel="stylesheet" href="css/style.css" /><?php echo $extraCssHtml; ?>
   </head>
 
@@ -54,7 +54,7 @@ if ($isLoggedIn) {
     <div class="main">
       <ul id="nav">
         <li class="logo">
-          <a href="main.php"><img src="upload/logo.jpg" alt="Логотип" /></a>
+          <a href="main.php"><img src="uploads/logo.jpg" alt="Логотип" /></a>
         </li>
         <li><a href="about.php">Головна</a></li>
         <?php
@@ -68,7 +68,7 @@ if ($isLoggedIn) {
 
                 foreach ($navCategories as $nCat) {
                     $nCatId = (int)$nCat["category_id"];
-                    $nCatName = htmlspecialchars((string)$nCat["category_name"]);
+                    $nCatName = htmlspecialchars((string)$nCat["category_name"], ENT_QUOTES, "UTF-8");
                     echo "<li><a href='catalog.php?category=" . $nCatId . "'>" . $nCatName . "</a></li>";
                 }
 

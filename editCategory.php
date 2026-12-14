@@ -1,7 +1,7 @@
 <?php
 require_once "functions.php";
-require_once "connect.php";
 requireAdmin();
+require_once "connect.php";
 
 $message = "";
 $categoryId = 0;

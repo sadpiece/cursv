@@ -758,10 +758,6 @@ input, select, textarea, button {
     align-items: stretch;
   }
 
-  .search-form, .filter-form {
-    flex-wrap: wrap;
-  }
-
   .product-card {
     width: 100%;
   }

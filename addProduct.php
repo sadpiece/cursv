@@ -1,7 +1,7 @@
 <?php
 require_once "functions.php";
-require_once "connect.php";
 requireAdmin();
+require_once "connect.php";
 
 $message = "";
 
@@ -40,39 +40,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $message = "Текст для слайдера не повинен перевищувати 160 символів.";
     } elseif ($descLen < 5 || $descLen > 2000) {
         $message = "Опис має містити від 5 до 2000 символів.";
-    } elseif (!isset($_FILES["productImage"]) || $_FILES["productImage"]["error"] === UPLOAD_ERR_NO_FILE) {
-        $message = "Оберіть фото товару.";
-    } elseif ($_FILES["productImage"]["error"] !== UPLOAD_ERR_OK) {
-        $message = "Помилка завантаження файлу зображення.";
     } else {
-        $maxBytes = 5 * 1024 * 1024;
-        $tmpPath = $_FILES["productImage"]["tmp_name"];
-        $fileSize = (int)$_FILES["productImage"]["size"];
+        $uploadResult = uploadProductImage($_FILES["productImage"] ?? null);
 
-        $allowedMimeTypes = [
-            "image/jpeg" => "jpg",
-            "image/png" => "png",
-            "image/webp" => "webp",
-            "image/gif" => "gif"
-        ];
-
-        $detectedMime = "";
-        if (is_uploaded_file($tmpPath)) {
-            $finfo = finfo_open(FILEINFO_MIME_TYPE);
-            if ($finfo) {
-                $mimeResult = finfo_file($finfo, $tmpPath);
-                if (is_string($mimeResult)) {
-                    $detectedMime = $mimeResult;
-                }
-                finfo_close($finfo);
-            }
-        }
-
-        if ($fileSize <= 0 || $fileSize > $maxBytes) {
-            $message = "Розмір зображення не повинен перевищувати 5 Мбайт.";
-        } elseif (!isset($allowedMimeTypes[$detectedMime])) {
-            $message = "Дозволено завантажувати лише зображення формату JPG, PNG, WEBP або GIF.";
+        if (!$uploadResult["success"]) {
+            $message = $uploadResult["error"];
         } else {
+            $targetPath = $uploadResult["path"];
+
             $stmtCat = executePrepared(
                 $db,
                 "SELECT `category_id` FROM `categories` WHERE `category_id` = ?",
@@ -90,53 +65,39 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             }
 
             if (!$categoryExists) {
+                deleteProductImage($targetPath);
                 $message = "Обрана категорія не існує в базі даних.";
             } else {
-                $uploadDir = "uploads";
-                if (!is_dir($uploadDir)) {
-                    mkdir($uploadDir, 0755, true);
-                }
+                $sqlInsert = "INSERT INTO `products`
+                              (`product_name`, `brand`, `category_id`, `price`, `old_price`, `slider_desc`, `is_slider`, `is_promo`, `description`, `image`)
+                              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-                $extension = $allowedMimeTypes[$detectedMime];
-                $fileName = uniqid("prod_", true) . "." . $extension;
-                $targetPath = $uploadDir . "/" . $fileName;
+                $stmtInsert = executePrepared(
+                    $db,
+                    $sqlInsert,
+                    "ssiddsiiss",
+                    [
+                        $productName,
+                        $brand,
+                        $categoryId,
+                        $price,
+                        $oldPrice,
+                        $sliderDesc,
+                        $isSlider,
+                        $isPromo,
+                        $description,
+                        $targetPath
+                    ]
+                );
 
-                if (!move_uploaded_file($tmpPath, $targetPath)) {
-                    $message = "Не вдалося зберегти файл зображення на сервері.";
+                if ($stmtInsert) {
+                    mysqli_stmt_close($stmtInsert);
+                    mysqli_close($db);
+                    header("Location: admin.php#tab-products");
+                    exit;
                 } else {
-                    $sqlInsert = "INSERT INTO `products`
-                                  (`product_name`, `brand`, `category_id`, `price`, `old_price`, `slider_desc`, `is_slider`, `is_promo`, `description`, `image`)
-                                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
-                    $stmtInsert = executePrepared(
-                        $db,
-                        $sqlInsert,
-                        "ssiddsiiss",
-                        [
-                            $productName,
-                            $brand,
-                            $categoryId,
-                            $price,
-                            $oldPrice,
-                            $sliderDesc,
-                            $isSlider,
-                            $isPromo,
-                            $description,
-                            $targetPath
-                        ]
-                    );
-
-                    if ($stmtInsert) {
-                        mysqli_stmt_close($stmtInsert);
-                        mysqli_close($db);
-                        header("Location: admin.php#tab-products");
-                        exit;
-                    } else {
-                        if (is_file($targetPath)) {
-                            unlink($targetPath);
-                        }
-                        $message = "Помилка збереження товару в базу даних.";
-                    }
+                    deleteProductImage($targetPath);
+                    $message = "Помилка збереження товару в базу даних.";
                 }
             }
         }

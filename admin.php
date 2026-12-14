@@ -96,7 +96,7 @@ echo "<div class='content'>
 if ($totalCategories > 0) {
     foreach ($categories as $category) {
         $categoryId = (int)$category["category_id"];
-        $categoryName = htmlspecialchars((string)$category["category_name"]);
+        $categoryName = htmlspecialchars((string)$category["category_name"], ENT_QUOTES, "UTF-8");
         $productsCount = (int)$category["products_count"];
 
         if ($productsCount > 0) {
@@ -151,7 +151,7 @@ echo "        </tbody>
 
 foreach ($categories as $category) {
     $categoryId = (int)$category["category_id"];
-    $categoryName = htmlspecialchars((string)$category["category_name"]);
+    $categoryName = htmlspecialchars((string)$category["category_name"], ENT_QUOTES, "UTF-8");
     echo "<option value='" . $categoryId . "'>" . $categoryName . "</option>";
 }
 
@@ -258,7 +258,7 @@ if ($totalProducts > 0) {
         $productName = htmlspecialchars((string)$row["product_name"], ENT_QUOTES, "UTF-8");
         $productBrand = htmlspecialchars((string)$row["brand"], ENT_QUOTES, "UTF-8");
         $productCategoryName = htmlspecialchars((string)$row["category_name"], ENT_QUOTES, "UTF-8");
-        $productImage = htmlspecialchars((string)$row["image"]);
+        $productImage = htmlspecialchars((string)$row["image"], ENT_QUOTES, "UTF-8");
         $priceVal = (float)$row["price"];
 
         $priceCellHtml = formatPrice($priceVal);

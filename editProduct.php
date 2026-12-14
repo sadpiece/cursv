@@ -1,7 +1,7 @@
 <?php
 require_once "functions.php";
-require_once "connect.php";
 requireAdmin();
+require_once "connect.php";
 
 $message = "";
 $productId = 0;
@@ -97,57 +97,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $fileError = false;
 
                 if (isset($_FILES["productImage"]) && $_FILES["productImage"]["error"] !== UPLOAD_ERR_NO_FILE) {
-                    if ($_FILES["productImage"]["error"] !== UPLOAD_ERR_OK) {
-                        $message = "Помилка завантаження файлу зображення.";
+                    $uploadResult = uploadProductImage($_FILES["productImage"]);
+                    if (!$uploadResult["success"]) {
+                        $message = $uploadResult["error"];
                         $fileError = true;
                     } else {
-                        $maxBytes = 5 * 1024 * 1024;
-                        $tmpPath = $_FILES["productImage"]["tmp_name"];
-                        $fileSize = (int)$_FILES["productImage"]["size"];
-
-                        $allowedMimeTypes = [
-                            "image/jpeg" => "jpg",
-                            "image/png" => "png",
-                            "image/webp" => "webp",
-                            "image/gif" => "gif"
-                        ];
-
-                        $detectedMime = "";
-                        if (is_uploaded_file($tmpPath)) {
-                            $finfo = finfo_open(FILEINFO_MIME_TYPE);
-                            if ($finfo) {
-                                $mimeResult = finfo_file($finfo, $tmpPath);
-                                if (is_string($mimeResult)) {
-                                    $detectedMime = $mimeResult;
-                                }
-                                finfo_close($finfo);
-                            }
-                        }
-
-                        if ($fileSize <= 0 || $fileSize > $maxBytes) {
-                            $message = "Розмір зображення не повинен перевищувати 5 Мбайт.";
-                            $fileError = true;
-                        } elseif (!isset($allowedMimeTypes[$detectedMime])) {
-                            $message = "Дозволено завантажувати лише зображення формату JPG, PNG, WEBP або GIF.";
-                            $fileError = true;
-                        } else {
-                            $uploadDir = "uploads";
-                            if (!is_dir($uploadDir)) {
-                                mkdir($uploadDir, 0755, true);
-                            }
-
-                            $extension = $allowedMimeTypes[$detectedMime];
-                            $fileName = uniqid("prod_", true) . "." . $extension;
-                            $targetPath = $uploadDir . "/" . $fileName;
-
-                            if (!move_uploaded_file($tmpPath, $targetPath)) {
-                                $message = "Не вдалося зберегти новий файл зображення на сервері.";
-                                $fileError = true;
-                            } else {
-                                $newImagePath = $targetPath;
-                                $hasNewUpload = true;
-                            }
-                        }
+                        $newImagePath = $uploadResult["path"];
+                        $hasNewUpload = true;
                     }
                 }
 
@@ -181,17 +137,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         mysqli_stmt_close($stmtUpdate);
 
                         if ($hasNewUpload && $oldImagePath !== "" && $oldImagePath !== $newImagePath) {
-                            if (strpos($oldImagePath, "uploads/") === 0 && strpos($oldImagePath, "..") === false && is_file($oldImagePath)) {
-                                unlink($oldImagePath);
-                            }
+                            deleteProductImage($oldImagePath);
                         }
 
                         mysqli_close($db);
                         header("Location: admin.php#tab-products");
                         exit;
                     } else {
-                        if ($hasNewUpload && is_file($newImagePath)) {
-                            unlink($newImagePath);
+                        if ($hasNewUpload) {
+                            deleteProductImage($newImagePath);
                         }
                         $message = "Помилка оновлення товару в базі даних.";
                     }
@@ -217,14 +171,6 @@ if ($productId > 0) {
         $resultGet = mysqli_stmt_get_result($stmtGet);
         $product = mysqli_fetch_assoc($resultGet);
         mysqli_stmt_close($stmtGet);
-    }
-}
-
-$categories = [];
-$categoriesResult = mysqli_query($db, "SELECT `category_id`, `category_name` FROM `categories` ORDER BY `category_id` ASC");
-if ($categoriesResult) {
-    while ($categoryRow = mysqli_fetch_assoc($categoriesResult)) {
-        $categories[] = $categoryRow;
     }
 }
 
@@ -327,7 +273,7 @@ require_once "header.php";
                           <select id='productCategoryId' name='productCategoryId'>
                             <option value=''>Оберіть категорію</option>";
 
-            foreach ($categories as $category) {
+            foreach ($navCategories as $category) {
                 $catId = (int)$category["category_id"];
                 $catName = htmlspecialchars((string)$category["category_name"], ENT_QUOTES, "UTF-8");
                 $selectedAttr = "";

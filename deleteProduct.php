@@ -1,7 +1,7 @@
 <?php
 require_once "functions.php";
-require_once "connect.php";
 requireAdmin();
+require_once "connect.php";
 
 $message = "";
 
@@ -41,9 +41,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 if ($stmtDelete) {
                     mysqli_stmt_close($stmtDelete);
 
-                    if ($imgPath !== "" && strpos($imgPath, "uploads/") === 0 && strpos($imgPath, "..") === false && is_file($imgPath)) {
-                        unlink($imgPath);
-                    }
+                    deleteProductImage($imgPath);
 
                     mysqli_close($db);
                     header("Location: admin.php#tab-products");
