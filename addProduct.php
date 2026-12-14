@@ -41,7 +41,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     } elseif ($descLen < 5 || $descLen > 2000) {
         $message = "Опис має містити від 5 до 2000 символів.";
     } else {
-        $uploadResult = uploadProductImage($_FILES["productImage"] ?? null);
+        $productImageFile = null;
+        if (isset($_FILES["productImage"])) {
+            $productImageFile = $_FILES["productImage"];
+        }
+        $uploadResult = uploadProductImage($productImageFile);
 
         if (!$uploadResult["success"]) {
             $message = $uploadResult["error"];

@@ -7,7 +7,10 @@ $message = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $email = mb_strtolower(getPostString("email"), "UTF-8");
-    $password = (string)($_POST["password"] ?? "");
+    $password = "";
+    if (isset($_POST["password"])) {
+        $password = (string)$_POST["password"];
+    }
 
     if ($email === "" || trim($password) === "") {
         $message = "Заповніть усі поля форми.";

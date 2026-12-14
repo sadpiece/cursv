@@ -112,8 +112,15 @@ function uploadProductImage($file)
     }
 
     $maxBytes = 5 * 1024 * 1024;
-    $tmpPath = isset($file["tmp_name"]) ? (string)$file["tmp_name"] : "";
-    $fileSize = isset($file["size"]) ? (int)$file["size"] : 0;
+    $tmpPath = "";
+    if (isset($file["tmp_name"])) {
+        $tmpPath = (string)$file["tmp_name"];
+    }
+
+    $fileSize = 0;
+    if (isset($file["size"])) {
+        $fileSize = (int)$file["size"];
+    }
 
     $allowedMimeTypes = [
         "image/jpeg" => "jpg",
