@@ -54,16 +54,17 @@ if ($isLoggedIn) {
     <div class="main">
       <ul id="nav">
         <li class="logo">
-          <a href="main.php"><img src="uploads/logo.jpg" alt="Логотип" /></a>
+          <a href="<?php echo $logoLink; ?>"><img src="uploads/logo.jpg" alt="Логотип" /></a>
         </li>
         <li><a href="about.php">Головна</a></li>
         <?php
         if ($isLoggedIn) {
-            echo "<li><a href='catalog.php'>Каталог товарів</a></li>";
+            echo "<li><a href='main.php'>Вітрина</a></li>
+                  <li><a href='catalog.php'>Каталог товарів</a></li>";
 
             if (count($navCategories) > 0) {
                 echo "<li>
-                        <a href='catalog.php'>Категорії &#9662;</a>
+                        <a href='catalog.php'>Категорії ▼</a>
                         <ul>";
 
                 foreach ($navCategories as $nCat) {
@@ -76,9 +77,7 @@ if ($isLoggedIn) {
                       </li>";
             }
         }
-        ?>
-        <li><a href="main.php">Вітрина</a></li>
-        <?php
+
         if ($isAdmin) {
             echo "<li><a href='admin.php' class='admin-link'>Адмін-панель</a></li>";
         }

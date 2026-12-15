@@ -206,7 +206,6 @@ echo "            </select>
             <div class='filter-bar'>
               <div class='search-form'>
                 <input type='text' id='productsSearchInput' placeholder='Пошук за назвою товару...' />
-                <button type='button' id='productsSearchBtn' class='btn'>Знайти</button>
               </div>
 
               <div class='filter-form'>
@@ -230,7 +229,6 @@ foreach ($categories as $category) {
 }
 
 echo "          </select>
-                <button type='button' id='productsFilterBtn' class='btn btn-dark'>Фільтрувати</button>
                 <button type='button' id='resetProductsBtn' class='btn btn-dark'>Скинути</button>
               </div>
             </div>

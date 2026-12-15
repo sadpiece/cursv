@@ -93,33 +93,74 @@ function getProductFormData()
     ];
 }
 
-function uploadProductImage($file)
+function validateProductImage($file, $isRequired = true)
 {
     if (!is_array($file) || !isset($file["error"]) || $file["error"] === UPLOAD_ERR_NO_FILE) {
+        if ($isRequired) {
+            return [
+                "success" => false,
+                "has_file" => false,
+                "tmp_name" => "",
+                "extension" => "",
+                "error" => "Оберіть фото товару."
+            ];
+        }
+
         return [
-            "success" => false,
-            "path" => "",
-            "error" => "Оберіть фото товару."
+            "success" => true,
+            "has_file" => false,
+            "tmp_name" => "",
+            "extension" => "",
+            "error" => ""
         ];
     }
 
-    if ($file["error"] !== UPLOAD_ERR_OK) {
-        return [
-            "success" => false,
-            "path" => "",
-            "error" => "Помилка завантаження файлу зображення."
-        ];
-    }
-
-    $maxBytes = 5 * 1024 * 1024;
     $tmpPath = "";
     if (isset($file["tmp_name"])) {
         $tmpPath = (string)$file["tmp_name"];
     }
 
+    $errorCode = (int)$file["error"];
+
+    if ($errorCode !== UPLOAD_ERR_OK || $tmpPath === "" || !is_uploaded_file($tmpPath)) {
+        $errorMessages = [
+            UPLOAD_ERR_INI_SIZE => "Розмір файлу перевищив значення upload_max_filesize в конфігурації PHP.",
+            UPLOAD_ERR_FORM_SIZE => "Розмір завантажуваного файлу перевищив значення MAX_FILE_SIZE в HTML-формі.",
+            UPLOAD_ERR_PARTIAL => "Завантажуваний файл був одержаний тільки частково.",
+            UPLOAD_ERR_NO_FILE => "Файл не був завантажений.",
+            UPLOAD_ERR_NO_TMP_DIR => "Відсутня тимчасова папка.",
+            UPLOAD_ERR_CANT_WRITE => "Не вдалося записати файл на диск.",
+            UPLOAD_ERR_EXTENSION => "PHP-розширення зупинило завантаження файлу."
+        ];
+
+        $outputMessage = "Помилка завантаження файлу зображення.";
+        if (isset($errorMessages[$errorCode])) {
+            $outputMessage = $errorMessages[$errorCode];
+        }
+
+        return [
+            "success" => false,
+            "has_file" => false,
+            "tmp_name" => "",
+            "extension" => "",
+            "error" => $outputMessage
+        ];
+    }
+
+    $maxBytes = 5 * 1024 * 1024;
     $fileSize = 0;
     if (isset($file["size"])) {
         $fileSize = (int)$file["size"];
+    }
+
+    if ($fileSize <= 0 || $fileSize > $maxBytes) {
+        return [
+            "success" => false,
+            "has_file" => false,
+            "tmp_name" => "",
+            "extension" => "",
+            "error" => "Розмір зображення не повинен перевищувати 5 Мбайт."
+        ];
     }
 
     $allowedMimeTypes = [
@@ -130,55 +171,62 @@ function uploadProductImage($file)
     ];
 
     $detectedMime = "";
-    if ($tmpPath !== "" && is_uploaded_file($tmpPath)) {
-        $finfo = finfo_open(FILEINFO_MIME_TYPE);
-        if ($finfo) {
-            $mimeResult = finfo_file($finfo, $tmpPath);
-            if (is_string($mimeResult)) {
-                $detectedMime = $mimeResult;
-            }
-            finfo_close($finfo);
+    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+    if ($finfo) {
+        $mimeResult = finfo_file($finfo, $tmpPath);
+        if (is_string($mimeResult)) {
+            $detectedMime = $mimeResult;
         }
-    }
-
-    if ($fileSize <= 0 || $fileSize > $maxBytes) {
-        return [
-            "success" => false,
-            "path" => "",
-            "error" => "Розмір зображення не повинен перевищувати 5 Мбайт."
-        ];
+        finfo_close($finfo);
     }
 
     if (!isset($allowedMimeTypes[$detectedMime])) {
         return [
             "success" => false,
-            "path" => "",
+            "has_file" => false,
+            "tmp_name" => "",
+            "extension" => "",
             "error" => "Дозволено завантажувати лише зображення формату JPG, PNG, WEBP або GIF."
         ];
     }
 
+    $imageInfo = getimagesize($tmpPath);
+    if ($imageInfo === false) {
+        return [
+            "success" => false,
+            "has_file" => false,
+            "tmp_name" => "",
+            "extension" => "",
+            "error" => "Не вдалося обробити зображення."
+        ];
+    }
+
+    $extension = $allowedMimeTypes[$detectedMime];
+
+    return [
+        "success" => true,
+        "has_file" => true,
+        "tmp_name" => $tmpPath,
+        "extension" => $extension,
+        "error" => ""
+    ];
+}
+
+function saveProductImage($tmpPath, $extension, $productId)
+{
     $uploadDir = "uploads";
     if (!is_dir($uploadDir)) {
         mkdir($uploadDir, 0755, true);
     }
 
-    $extension = $allowedMimeTypes[$detectedMime];
-    $fileName = uniqid("prod_", true) . "." . $extension;
+    $fileName = "product" . (int)$productId . "." . $extension;
     $targetPath = $uploadDir . "/" . $fileName;
 
     if (!move_uploaded_file($tmpPath, $targetPath)) {
-        return [
-            "success" => false,
-            "path" => "",
-            "error" => "Не вдалося зберегти файл зображення на сервері."
-        ];
+        return false;
     }
 
-    return [
-        "success" => true,
-        "path" => $targetPath,
-        "error" => ""
-    ];
+    return $targetPath;
 }
 
 function deleteProductImage($imagePath)

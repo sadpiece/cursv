@@ -261,17 +261,12 @@ function initAdminEvents() {
   }
 
   const searchInput = document.getElementById("productsSearchInput");
-  const searchBtn = document.getElementById("productsSearchBtn");
   const brandSelect = document.getElementById("productsBrandFilter");
   const categorySelect = document.getElementById("productsCategoryFilter");
-  const filterBtn = document.getElementById("productsFilterBtn");
   const resetBtn = document.getElementById("resetProductsBtn");
 
   if (searchInput) {
     searchInput.addEventListener("input", filterProductsTable);
-  }
-  if (searchBtn) {
-    searchBtn.addEventListener("click", filterProductsTable);
   }
   if (brandSelect) {
     brandSelect.addEventListener("change", filterProductsTable);
@@ -279,13 +274,12 @@ function initAdminEvents() {
   if (categorySelect) {
     categorySelect.addEventListener("change", filterProductsTable);
   }
-  if (filterBtn) {
-    filterBtn.addEventListener("click", filterProductsTable);
-  }
   if (resetBtn) {
     resetBtn.addEventListener("click", resetProductsTable);
   }
 }
+
+
 
 document.addEventListener("DOMContentLoaded", function () {
   activateInitialAdminTab();

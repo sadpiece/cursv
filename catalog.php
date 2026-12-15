@@ -58,7 +58,6 @@ $totalProducts = count($products);
         <div class="filter-bar">
           <div class="search-form">
             <input type="text" id="catalogSearchInput" placeholder="Пошук за назвою товару..." />
-            <button type="button" id="catalogSearchBtn" class="btn">Знайти</button>
           </div>
 
           <div class="filter-form">
@@ -97,7 +96,6 @@ $totalProducts = count($products);
               <option value="name-asc">За назвою (А–Я)</option>
             </select>
 
-            <button type="button" id="catalogFilterBtn" class="btn btn-dark">Фільтрувати</button>
             <button type="button" id="resetCatalogBtn" class="btn btn-dark">Скинути</button>
           </div>
         </div>

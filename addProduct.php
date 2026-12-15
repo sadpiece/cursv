@@ -45,13 +45,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         if (isset($_FILES["productImage"])) {
             $productImageFile = $_FILES["productImage"];
         }
-        $uploadResult = uploadProductImage($productImageFile);
+        $uploadCheck = validateProductImage($productImageFile, true);
 
-        if (!$uploadResult["success"]) {
-            $message = $uploadResult["error"];
+        if (!$uploadCheck["success"]) {
+            $message = $uploadCheck["error"];
         } else {
-            $targetPath = $uploadResult["path"];
-
             $stmtCat = executePrepared(
                 $db,
                 "SELECT `category_id` FROM `categories` WHERE `category_id` = ?",
@@ -69,9 +67,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             }
 
             if (!$categoryExists) {
-                deleteProductImage($targetPath);
                 $message = "Обрана категорія не існує в базі даних.";
             } else {
+                $emptyImage = "";
                 $sqlInsert = "INSERT INTO `products`
                               (`product_name`, `brand`, `category_id`, `price`, `old_price`, `slider_desc`, `is_slider`, `is_promo`, `description`, `image`)
                               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
@@ -90,17 +88,59 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         $isSlider,
                         $isPromo,
                         $description,
-                        $targetPath
+                        $emptyImage
                     ]
                 );
 
                 if ($stmtInsert) {
+                    $newProductId = (int)mysqli_insert_id($db);
                     mysqli_stmt_close($stmtInsert);
-                    mysqli_close($db);
-                    header("Location: admin.php#tab-products");
-                    exit;
+
+                    $targetPath = saveProductImage(
+                        $uploadCheck["tmp_name"],
+                        $uploadCheck["extension"],
+                        $newProductId
+                    );
+
+                    if ($targetPath !== false) {
+                        $stmtUpdateImage = executePrepared(
+                            $db,
+                            "UPDATE `products` SET `image` = ? WHERE `product_id` = ?",
+                            "si",
+                            [$targetPath, $newProductId]
+                        );
+
+                        if ($stmtUpdateImage) {
+                            mysqli_stmt_close($stmtUpdateImage);
+                            mysqli_close($db);
+                            header("Location: admin.php#tab-products");
+                            exit;
+                        } else {
+                            deleteProductImage($targetPath);
+                            $stmtCleanup = executePrepared(
+                                $db,
+                                "DELETE FROM `products` WHERE `product_id` = ?",
+                                "i",
+                                [$newProductId]
+                            );
+                            if ($stmtCleanup) {
+                                mysqli_stmt_close($stmtCleanup);
+                            }
+                            $message = "Помилка оновлення шляху зображення в базі даних.";
+                        }
+                    } else {
+                        $stmtCleanup = executePrepared(
+                            $db,
+                            "DELETE FROM `products` WHERE `product_id` = ?",
+                            "i",
+                            [$newProductId]
+                        );
+                        if ($stmtCleanup) {
+                            mysqli_stmt_close($stmtCleanup);
+                        }
+                        $message = "Не вдалося зберегти файл зображення на сервері.";
+                    }
                 } else {
-                    deleteProductImage($targetPath);
                     $message = "Помилка збереження товару в базу даних.";
                 }
             }

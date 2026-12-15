@@ -106,18 +106,13 @@ function resetCatalogFilters() {
 
 function initCatalogEvents() {
   const searchInput = document.getElementById("catalogSearchInput");
-  const searchBtn = document.getElementById("catalogSearchBtn");
   const categorySelect = document.getElementById("catalogCategoryFilter");
   const brandSelect = document.getElementById("catalogBrandFilter");
   const sortSelect = document.getElementById("catalogSortSelect");
-  const filterBtn = document.getElementById("catalogFilterBtn");
   const resetBtn = document.getElementById("resetCatalogBtn");
 
   if (searchInput) {
     searchInput.addEventListener("input", filterAndSortCatalog);
-  }
-  if (searchBtn) {
-    searchBtn.addEventListener("click", filterAndSortCatalog);
   }
   if (categorySelect) {
     categorySelect.addEventListener("change", filterAndSortCatalog);
@@ -127,9 +122,6 @@ function initCatalogEvents() {
   }
   if (sortSelect) {
     sortSelect.addEventListener("change", filterAndSortCatalog);
-  }
-  if (filterBtn) {
-    filterBtn.addEventListener("click", filterAndSortCatalog);
   }
   if (resetBtn) {
     resetBtn.addEventListener("click", resetCatalogFilters);

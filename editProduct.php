@@ -96,13 +96,27 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $hasNewUpload = false;
                 $fileError = false;
 
-                if (isset($_FILES["productImage"]) && $_FILES["productImage"]["error"] !== UPLOAD_ERR_NO_FILE) {
-                    $uploadResult = uploadProductImage($_FILES["productImage"]);
-                    if (!$uploadResult["success"]) {
-                        $message = $uploadResult["error"];
+                $productImageFile = null;
+                if (isset($_FILES["productImage"])) {
+                    $productImageFile = $_FILES["productImage"];
+                }
+
+                $uploadCheck = validateProductImage($productImageFile, false);
+                if (!$uploadCheck["success"]) {
+                    $message = $uploadCheck["error"];
+                    $fileError = true;
+                } elseif ($uploadCheck["has_file"]) {
+                    $savedPath = saveProductImage(
+                        $uploadCheck["tmp_name"],
+                        $uploadCheck["extension"],
+                        $productId
+                    );
+
+                    if ($savedPath === false) {
+                        $message = "Не вдалося зберегти файл зображення на сервері.";
                         $fileError = true;
                     } else {
-                        $newImagePath = $uploadResult["path"];
+                        $newImagePath = $savedPath;
                         $hasNewUpload = true;
                     }
                 }
@@ -144,7 +158,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         header("Location: admin.php#tab-products");
                         exit;
                     } else {
-                        if ($hasNewUpload) {
+                        if ($hasNewUpload && $newImagePath !== $oldImagePath) {
                             deleteProductImage($newImagePath);
                         }
                         $message = "Помилка оновлення товару в базі даних.";
