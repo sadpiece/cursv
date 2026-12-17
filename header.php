@@ -54,9 +54,11 @@ if ($isLoggedIn) {
     <div class="main">
       <ul id="nav">
         <li class="logo">
-          <a href="<?php echo $logoLink; ?>"><img src="uploads/logo.jpg" alt="Логотип" /></a>
+          <a href="index.php">
+            <img src="uploads/logo.jpg" alt="Логотип" />
+          </a>
         </li>
-        <li><a href="about.php">Головна</a></li>
+        <li><a href="index.php">Головна</a></li>
         <?php
         if ($isLoggedIn) {
             echo "<li><a href='main.php'>Вітрина</a></li>
