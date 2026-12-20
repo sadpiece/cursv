@@ -1,4 +1,6 @@
+// Фільтрація каталогу
 function filterAndSortCatalog() {
+  // Елементи сторінки
   const searchInput = document.getElementById("catalogSearchInput");
   const categorySelect = document.getElementById("catalogCategoryFilter");
   const brandSelect = document.getElementById("catalogBrandFilter");
@@ -10,6 +12,7 @@ function filterAndSortCatalog() {
     return;
   }
 
+  // Значення фільтрів
   let searchValue = "";
   if (searchInput) {
     searchValue = searchInput.value.trim().toLowerCase();
@@ -30,6 +33,7 @@ function filterAndSortCatalog() {
     sortValue = sortSelect.value;
   }
 
+  // Сортування
   const cards = Array.from(grid.getElementsByClassName("product-card"));
 
   cards.sort(function (a, b) {
@@ -47,6 +51,7 @@ function filterAndSortCatalog() {
     return Number(a.getAttribute("data-id")) - Number(b.getAttribute("data-id"));
   });
 
+  // Фільтрація карток
   let visibleCount = 0;
 
   for (let i = 0; i < cards.length; i++) {
@@ -69,6 +74,7 @@ function filterAndSortCatalog() {
     }
   }
 
+  // Повідомлення
   if (noResults) {
     if (visibleCount === 0) {
       noResults.style.display = "";
@@ -78,6 +84,7 @@ function filterAndSortCatalog() {
   }
 }
 
+// Скидання фільтрів
 function resetCatalogFilters() {
   const searchInput = document.getElementById("catalogSearchInput");
   const categorySelect = document.getElementById("catalogCategoryFilter");
@@ -97,6 +104,7 @@ function resetCatalogFilters() {
     sortSelect.value = "default";
   }
 
+  // Очищення URL
   if (window.history && window.history.replaceState && window.location.search !== "") {
     window.history.replaceState(null, "", window.location.pathname);
   }
@@ -104,6 +112,7 @@ function resetCatalogFilters() {
   filterAndSortCatalog();
 }
 
+// Події каталогу
 function initCatalogEvents() {
   const searchInput = document.getElementById("catalogSearchInput");
   const categorySelect = document.getElementById("catalogCategoryFilter");
@@ -128,6 +137,7 @@ function initCatalogEvents() {
   }
 }
 
+// Ініціалізація
 document.addEventListener("DOMContentLoaded", function () {
   initCatalogEvents();
   filterAndSortCatalog();

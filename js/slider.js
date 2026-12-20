@@ -1,9 +1,11 @@
+// Робота слайдера
 function initSlider() {
   const slider = document.getElementById("mainSlider");
   if (!slider) {
     return;
   }
 
+  // Елементи слайдера
   const slides = slider.getElementsByClassName("slide");
   const dots = slider.getElementsByClassName("slider-dot");
   const prevBtn = document.getElementById("prevSlideBtn");
@@ -13,9 +15,11 @@ function initSlider() {
     return;
   }
 
+  // Поточний стан
   let currentIndex = 0;
   let autoSlideTimer = null;
 
+  // Показ слайда
   function showSlide(index) {
     if (index >= slides.length) {
       currentIndex = 0;
@@ -39,6 +43,7 @@ function initSlider() {
     }
   }
 
+  // Автопрокрутка
   function startAutoSlide() {
     stopAutoSlide();
     autoSlideTimer = window.setInterval(function () {
@@ -46,6 +51,7 @@ function initSlider() {
     }, 5000);
   }
 
+  // Зупинка таймера
   function stopAutoSlide() {
     if (autoSlideTimer !== null) {
       window.clearInterval(autoSlideTimer);
@@ -53,6 +59,7 @@ function initSlider() {
     }
   }
 
+  // Кнопки перемикання
   if (prevBtn) {
     prevBtn.addEventListener("click", function () {
       showSlide(currentIndex - 1);
@@ -67,6 +74,7 @@ function initSlider() {
     });
   }
 
+  // Індикатори
   for (let i = 0; i < dots.length; i++) {
     dots[i].addEventListener("click", function () {
       const slideAttr = this.getAttribute("data-slide");
@@ -78,10 +86,12 @@ function initSlider() {
     });
   }
 
+  // Події миші
   slider.addEventListener("mouseenter", stopAutoSlide);
   slider.addEventListener("mouseleave", startAutoSlide);
 
   startAutoSlide();
 }
 
+// Ініціалізація
 document.addEventListener("DOMContentLoaded", initSlider);

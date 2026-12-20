@@ -1,7 +1,10 @@
+// Регулярні вирази
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const nameRegex = /^[a-zA-Zа-яА-ЯіІїЇєЄґҐ'\s-]+$/;
 
+// Валідація реєстрації
 function validateRegister() {
+  // Скидання помилок
   document.getElementById("regNameError").textContent = "";
   document.getElementById("regEmailError").textContent = "";
   document.getElementById("regPassError").textContent = "";
@@ -9,11 +12,13 @@ function validateRegister() {
 
   let isValid = true;
 
+  // Дані форми
   const name = document.getElementById("regName").value.trim();
   const email = document.getElementById("regEmail").value.trim();
   const pass1 = document.getElementById("regPass").value;
   const pass2 = document.getElementById("regPass2").value;
 
+  // Перевірка імені
   if (name === "") {
     document.getElementById("regNameError").textContent = "*поле Ім'я обов'язкове для заповнення";
     isValid = false;
@@ -25,6 +30,7 @@ function validateRegister() {
     isValid = false;
   }
 
+  // Перевірка email
   if (email === "") {
     document.getElementById("regEmailError").textContent = "*поле Email обов'язкове для заповнення";
     isValid = false;
@@ -36,6 +42,7 @@ function validateRegister() {
     isValid = false;
   }
 
+  // Перевірка пароля
   if (pass1.trim() === "") {
     document.getElementById("regPassError").textContent = "*поле Пароль обов'язкове для заповнення";
     isValid = false;
@@ -44,6 +51,7 @@ function validateRegister() {
     isValid = false;
   }
 
+  // Підтвердження пароля
   if (pass2 === "") {
     document.getElementById("regPass2Error").textContent = "*підтвердіть пароль";
     isValid = false;
@@ -55,15 +63,19 @@ function validateRegister() {
   return isValid;
 }
 
+// Валідація входу
 function validateLogin() {
+  // Скидання помилок
   document.getElementById("loginEmailError").textContent = "";
   document.getElementById("loginPassError").textContent = "";
 
   let isValid = true;
 
+  // Дані форми
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
 
+  // Перевірка email
   if (email === "") {
     document.getElementById("loginEmailError").textContent = "*поле Email обов'язкове для заповнення";
     isValid = false;
@@ -75,6 +87,7 @@ function validateLogin() {
     isValid = false;
   }
 
+  // Перевірка пароля
   if (password.trim() === "") {
     document.getElementById("loginPassError").textContent = "*поле Пароль обов'язкове для заповнення";
     isValid = false;

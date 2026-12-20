@@ -1,4 +1,4 @@
-/* Вкладки адмін-панелі */
+/* Вкладки */
 .admin-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -37,7 +37,7 @@
   display: block;
 }
 
-/* Блоки та статистика */
+/* Блоки */
 .admin-box {
   background-color: #ffffff;
   border: 1px solid #e0e0e0;
@@ -63,7 +63,7 @@
   margin-bottom: 0;
 }
 
-/* Форми в адмінці */
+/* Форми */
 .admin-form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -99,6 +99,7 @@
   margin-right: 15px;
 }
 
+/* Підзаголовок */
 .admin-subtitle {
   margin-bottom: 15px;
   font-size: 20px;
@@ -147,7 +148,7 @@
   display: inline;
 }
 
-/* Кнопки дій */
+/* Кнопки */
 .btn-small {
   display: inline-block;
   padding: 6px 12px;
@@ -185,6 +186,7 @@
   background-color: #1e222b;
 }
 
+/* Фільтри */
 .admin-box .filter-bar select {
   width: auto;
   padding: 8px 12px;

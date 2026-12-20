@@ -1,3 +1,4 @@
+// Перемикання вкладок
 function openAdminTab(tabId, clickedButton) {
   const targetPanel = document.getElementById(tabId);
   if (!targetPanel) {
@@ -30,6 +31,7 @@ function openAdminTab(tabId, clickedButton) {
   }
 }
 
+// Початкова вкладка
 function activateInitialAdminTab() {
   let tabId = window.location.hash.replace("#", "").trim();
   if (!tabId) {
@@ -43,6 +45,7 @@ function activateInitialAdminTab() {
   openAdminTab(tabId);
 }
 
+// Валідація категорії
 function validateCategoryForm() {
   const categoryNameInput = document.getElementById("categoryName");
   const categoryNameError = document.getElementById("categoryNameError");
@@ -63,7 +66,9 @@ function validateCategoryForm() {
   return true;
 }
 
+// Валідація товару
 function validateProductForm(isEdit = false) {
+  // Скидання помилок
   const errorIds = [
     "productNameError",
     "productBrandError",
@@ -81,6 +86,7 @@ function validateProductForm(isEdit = false) {
     }
   }
 
+  // Дані форми
   const name = document.getElementById("productName").value.trim();
   const brand = document.getElementById("productBrand").value.trim();
   const categoryId = document.getElementById("productCategoryId").value;
@@ -92,6 +98,7 @@ function validateProductForm(isEdit = false) {
 
   let isValid = true;
 
+  // Перевірка полів
   if (name.length < 2 || name.length > 100) {
     document.getElementById("productNameError").textContent = "Назва товару має містити від 2 до 100 символів.";
     isValid = false;
@@ -125,6 +132,7 @@ function validateProductForm(isEdit = false) {
     isValid = false;
   }
 
+  // Перевірка фото
   if (imageInput) {
     const maxBytes = 5 * 1024 * 1024;
     const allowedMimeTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
@@ -148,6 +156,7 @@ function validateProductForm(isEdit = false) {
   return isValid;
 }
 
+// Фільтрація товарів
 function filterProductsTable() {
   const searchInput = document.getElementById("productsSearchInput");
   const brandSelect = document.getElementById("productsBrandFilter");
@@ -199,6 +208,7 @@ function filterProductsTable() {
   }
 }
 
+// Скидання фільтрів
 function resetProductsTable() {
   const searchInput = document.getElementById("productsSearchInput");
   const brandSelect = document.getElementById("productsBrandFilter");
@@ -217,7 +227,9 @@ function resetProductsTable() {
   filterProductsTable();
 }
 
+// Події адмінки
 function initAdminEvents() {
+  // Кнопки вкладок
   const tabButtons = document.getElementsByClassName("tab-btn");
   for (let i = 0; i < tabButtons.length; i++) {
     tabButtons[i].addEventListener("click", function () {
@@ -228,6 +240,7 @@ function initAdminEvents() {
     });
   }
 
+  // Форма категорії
   const categoryForm = document.getElementById("categoryForm");
   if (categoryForm) {
     categoryForm.addEventListener("submit", function (event) {
@@ -237,6 +250,7 @@ function initAdminEvents() {
     });
   }
 
+  // Форма товару
   const productForm = document.getElementById("productForm");
   if (productForm) {
     productForm.addEventListener("submit", function (event) {
@@ -247,6 +261,7 @@ function initAdminEvents() {
     });
   }
 
+  // Підтвердження видалення
   const deleteForms = document.getElementsByClassName("confirm-delete-form");
   for (let i = 0; i < deleteForms.length; i++) {
     deleteForms[i].addEventListener("submit", function (event) {
@@ -260,6 +275,7 @@ function initAdminEvents() {
     });
   }
 
+  // Фільтри таблиці
   const searchInput = document.getElementById("productsSearchInput");
   const brandSelect = document.getElementById("productsBrandFilter");
   const categorySelect = document.getElementById("productsCategoryFilter");
@@ -281,6 +297,7 @@ function initAdminEvents() {
 
 
 
+// Ініціалізація
 document.addEventListener("DOMContentLoaded", function () {
   activateInitialAdminTab();
   initAdminEvents();
