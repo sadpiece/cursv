@@ -1,10 +1,12 @@
 <?php
+// Ініціалізація
 session_start();
 require_once "connect.php";
 require_once "functions.php";
 
 $message = "";
 
+// Обробка POST
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $email = mb_strtolower(getPostString("email"), "UTF-8");
     $password = "";
@@ -12,9 +14,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $password = (string)$_POST["password"];
     }
 
+    // Валідація полів
     if ($email === "" || trim($password) === "") {
         $message = "Заповніть усі поля форми.";
     } else {
+        // Пошук користувача
         $stmtCheck = executePrepared(
             $db,
             "SELECT `user_id`, `user_name`, `password`, `role` FROM `users` WHERE `email` = ?",
@@ -27,7 +31,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $user = mysqli_fetch_assoc($result);
             mysqli_stmt_close($stmtCheck);
 
+            // Перевірка пароля
             if ($user && password_verify($password, $user["password"])) {
+                // Дані сесії
                 session_regenerate_id(true);
 
                 $_SESSION["user_id"] = (int)$user["user_id"];
@@ -36,6 +42,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                 mysqli_close($db);
 
+                // Перенаправлення
                 if ($_SESSION["role"] === 1) {
                     header("Location: admin.php");
                     exit;
@@ -67,6 +74,7 @@ mysqli_close($db);
 
   <body>
     <div class="main">
+      <!-- Вивід результату -->
       <div class="content">
         <h1 class="page-title">Результат обробки форми авторизації</h1>
 
@@ -78,6 +86,7 @@ mysqli_close($db);
         </div>
       </div>
 
+      <!-- Футер -->
       <div class="footer">© 2026 Грінченко Д.О.</div>
     </div>
   </body>

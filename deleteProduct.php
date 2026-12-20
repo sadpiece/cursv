@@ -1,19 +1,23 @@
 <?php
+// Ініціалізація
 require_once "functions.php";
 requireAdmin();
 require_once "connect.php";
 
 $message = "";
 
+// Обробка POST
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $productId = 0;
     if (isset($_POST["id"])) {
         $productId = (int)$_POST["id"];
     }
 
+    // Валідація ID
     if ($productId <= 0) {
         $message = "Некоректний ідентифікатор товару.";
     } else {
+        // Пошук товару
         $stmtCheck = executePrepared(
             $db,
             "SELECT `image` FROM `products` WHERE `product_id` = ?",
@@ -31,6 +35,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             } else {
                 $imgPath = trim((string)$product["image"]);
 
+                // Видалення запису
                 $stmtDelete = executePrepared(
                     $db,
                     "DELETE FROM `products` WHERE `product_id` = ?",
@@ -41,6 +46,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 if ($stmtDelete) {
                     mysqli_stmt_close($stmtDelete);
 
+                    // Видалення фото
                     deleteProductImage($imgPath);
 
                     mysqli_close($db);
@@ -71,6 +77,7 @@ mysqli_close($db);
 
   <body>
     <div class="main">
+      <!-- Вивід результату -->
       <div class="content">
         <h1 class="page-title">Результат видалення товару</h1>
 
@@ -80,6 +87,7 @@ mysqli_close($db);
         </div>
       </div>
 
+      <!-- Футер -->
       <div class="footer">© 2026 Грінченко Д.О.</div>
     </div>
   </body>

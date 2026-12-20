@@ -1,15 +1,18 @@
 <?php
+// Ініціалізація
 require_once "functions.php";
 requireLogin();
 
 $pageTitle = "Каталог товарів";
 require_once "header.php";
 
+// Вибрана категорія
 $selectedCategory = 0;
 if (isset($_GET["category"])) {
     $selectedCategory = (int)$_GET["category"];
 }
 
+// Список категорій
 if (isset($navCategories)) {
     $categories = $navCategories;
 } else {
@@ -26,6 +29,7 @@ if (isset($navCategories)) {
     }
 }
 
+// Запит товарів
 $productsSql = "SELECT product_id, product_name, brand, category_id,
                        price, old_price, is_promo, image
                 FROM products
@@ -55,12 +59,15 @@ $totalProducts = count($products);
       <div class="content">
         <h1 class="page-title">Каталог товарів</h1>
 
+        <!-- Панель фільтрів -->
         <div class="filter-bar">
+          <!-- Пошук -->
           <div class="search-form">
             <input type="text" id="catalogSearchInput" placeholder="Пошук за назвою товару..." />
           </div>
 
           <div class="filter-form">
+            <!-- Фільтр категорій -->
             <label for="catalogCategoryFilter">Категорія:</label>
             <select id="catalogCategoryFilter">
               <option value="all">Усі категорії</option>
@@ -77,6 +84,7 @@ $totalProducts = count($products);
               ?>
             </select>
 
+            <!-- Фільтр виробників -->
             <label for="catalogBrandFilter">Виробник:</label>
             <select id="catalogBrandFilter">
               <option value="all">Усі виробники</option>
@@ -88,6 +96,7 @@ $totalProducts = count($products);
               ?>
             </select>
 
+            <!-- Сортування -->
             <label for="catalogSortSelect">Сортування:</label>
             <select id="catalogSortSelect">
               <option value="default">За замовчуванням</option>
@@ -101,6 +110,7 @@ $totalProducts = count($products);
         </div>
 
         <?php
+        // Сітка товарів
         if ($totalProducts > 0) {
             echo "<div class='products-grid' id='catalogGrid'>";
 
@@ -144,6 +154,7 @@ $totalProducts = count($products);
 
             echo "</div>";
 
+            // Порожній результат
             $noResultsStyle = " style='display:none;'";
             if ($visibleOnLoad === 0) {
                 $noResultsStyle = "";
@@ -157,10 +168,12 @@ $totalProducts = count($products);
                   </div>";
         }
 
+        // Закриття БД
         mysqli_close($db);
         ?>
       </div>
 
+      <!-- Футер -->
       <div class="footer">© 2026 Грінченко Д.О.</div>
     </div>
 

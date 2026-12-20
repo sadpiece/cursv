@@ -1,10 +1,13 @@
 <?php
+// Старт сесії
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+// Очищення сесії
 $_SESSION = [];
 
+// Видалення cookie
 if (ini_get("session.use_cookies")) {
     $params = session_get_cookie_params();
     setcookie(
@@ -18,7 +21,9 @@ if (ini_get("session.use_cookies")) {
     );
 }
 
+// Знищення сесії
 session_destroy();
 
+// Перенаправлення
 header("Location: authform.php");
 exit;

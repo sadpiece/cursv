@@ -1,4 +1,5 @@
 <?php
+// Перевірка сесії
 session_start();
 
 if (isset($_SESSION["user_id"])) {
@@ -11,6 +12,7 @@ if (isset($_SESSION["user_id"])) {
     }
 }
 
+// Шапка сторінки
 $pageTitle = "Вхід";
 require_once "header.php";
 ?>
@@ -20,6 +22,7 @@ require_once "header.php";
         <h1 class="page-title">Вхід до облікового запису</h1>
 
         <div class="auth-wrap">
+          <!-- Форма входу -->
           <div class="auth-box">
             <h2>Авторизація</h2>
             <form name="loginForm" action="auth.php" method="POST" onsubmit="return validateLogin()">
@@ -50,6 +53,7 @@ require_once "header.php";
     </div>
 
     <?php
+      // Закриття БД
       mysqli_close($db);
     ?>
 

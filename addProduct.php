@@ -1,11 +1,14 @@
 <?php
+// Ініціалізація
 require_once "functions.php";
 requireAdmin();
 require_once "connect.php";
 
 $message = "";
 
+// Обробка POST
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    // Дані форми
     $formData = getProductFormData();
 
     $productName = $formData["product_name"];
@@ -18,6 +21,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $isPromo = $formData["is_promo"];
     $description = $formData["description"];
 
+    // Довжина полів
     $nameLen = mb_strlen($productName, "UTF-8");
     $brandLen = mb_strlen($brand, "UTF-8");
     $descLen = mb_strlen($description, "UTF-8");
@@ -26,6 +30,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $sliderDescLen = mb_strlen($sliderDesc, "UTF-8");
     }
 
+    // Валідація полів
     if ($nameLen < 2 || $nameLen > 100) {
         $message = "Назва товару має містити від 2 до 100 символів.";
     } elseif ($brandLen < 2 || $brandLen > 60) {
@@ -41,6 +46,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     } elseif ($descLen < 5 || $descLen > 2000) {
         $message = "Опис має містити від 5 до 2000 символів.";
     } else {
+        // Перевірка фото
         $productImageFile = null;
         if (isset($_FILES["productImage"])) {
             $productImageFile = $_FILES["productImage"];
@@ -50,6 +56,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         if (!$uploadCheck["success"]) {
             $message = $uploadCheck["error"];
         } else {
+            // Перевірка категорії
             $stmtCat = executePrepared(
                 $db,
                 "SELECT `category_id` FROM `categories` WHERE `category_id` = ?",
@@ -69,6 +76,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             if (!$categoryExists) {
                 $message = "Обрана категорія не існує в базі даних.";
             } else {
+                // Додавання товару
                 $emptyImage = "";
                 $sqlInsert = "INSERT INTO `products`
                               (`product_name`, `brand`, `category_id`, `price`, `old_price`, `slider_desc`, `is_slider`, `is_promo`, `description`, `image`)
@@ -96,6 +104,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     $newProductId = (int)mysqli_insert_id($db);
                     mysqli_stmt_close($stmtInsert);
 
+                    // Збереження фото
                     $targetPath = saveProductImage(
                         $uploadCheck["tmp_name"],
                         $uploadCheck["extension"],
@@ -103,6 +112,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     );
 
                     if ($targetPath !== false) {
+                        // Оновлення шляху
                         $stmtUpdateImage = executePrepared(
                             $db,
                             "UPDATE `products` SET `image` = ? WHERE `product_id` = ?",
@@ -116,6 +126,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                             header("Location: admin.php#tab-products");
                             exit;
                         } else {
+                            // Відкат запису
                             deleteProductImage($targetPath);
                             $stmtCleanup = executePrepared(
                                 $db,
@@ -129,6 +140,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                             $message = "Помилка оновлення шляху зображення в базі даних.";
                         }
                     } else {
+                        // Відкат запису
                         $stmtCleanup = executePrepared(
                             $db,
                             "DELETE FROM `products` WHERE `product_id` = ?",
@@ -163,6 +175,7 @@ mysqli_close($db);
 
   <body>
     <div class="main">
+      <!-- Вивід результату -->
       <div class="content">
         <h1 class="page-title">Результат додавання товару</h1>
 
@@ -172,6 +185,7 @@ mysqli_close($db);
         </div>
       </div>
 
+      <!-- Футер -->
       <div class="footer">© 2026 Грінченко Д.О.</div>
     </div>
   </body>

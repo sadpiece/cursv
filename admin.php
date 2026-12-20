@@ -1,4 +1,5 @@
 <?php
+// Ініціалізація
 require_once "functions.php";
 requireAdmin();
 
@@ -6,6 +7,7 @@ $pageTitle = "Адмін-панель";
 $extraCss = "css/admin.css";
 require_once "header.php";
 
+// Запит товарів
 $productsSql = "SELECT products.product_id, products.image, products.product_name, products.brand, products.category_id, products.price,
                        products.old_price, products.is_slider, products.is_promo,
                        categories.category_name
@@ -33,6 +35,7 @@ $brands = array_values($brandsMap);
 sort($brands);
 $totalProducts = count($products);
 
+// Запит категорій
 $categoriesSql = "SELECT categories.category_id, categories.category_name,
                          COUNT(products.product_id) AS products_count
                   FROM categories
@@ -53,12 +56,14 @@ $totalCategories = count($categories);
 echo "<div class='content'>
         <h1 class='page-title'>Панель адміністратора</h1>
 
+        <!-- Вкладки -->
         <div class='admin-tabs'>
           <button type='button' class='tab-btn active' data-tab='tab-info'>Загальна інформація</button>
           <button type='button' class='tab-btn' data-tab='tab-categories'>Керування категоріями</button>
           <button type='button' class='tab-btn' data-tab='tab-products'>Керування товарами</button>
         </div>
 
+        <!-- Загальна інформація -->
         <div id='tab-info' class='admin-panel active'>
           <div class='admin-box'>
             <h2>Зведення по каталогу</h2>
@@ -67,7 +72,9 @@ echo "<div class='content'>
           </div>
         </div>
 
+        <!-- Вкладка категорій -->
         <div id='tab-categories' class='admin-panel'>
+          <!-- Форма категорії -->
           <div class='admin-box'>
             <h2>Додати нову категорію</h2>
             <form id='categoryForm' action='addCategory.php' method='POST'>
@@ -80,6 +87,7 @@ echo "<div class='content'>
             </form>
           </div>
 
+          <!-- Таблиця категорій -->
           <h2 class='admin-subtitle'>Список категорій</h2>
           <div class='table-box'>
             <table class='admin-table' id='categoriesTable'>
@@ -93,6 +101,7 @@ echo "<div class='content'>
               </thead>
               <tbody>";
 
+// Рядки категорій
 if ($totalCategories > 0) {
     foreach ($categories as $category) {
         $categoryId = (int)$category["category_id"];
@@ -127,7 +136,9 @@ echo "        </tbody>
           </div>
         </div>
 
+        <!-- Вкладка товарів -->
         <div id='tab-products' class='admin-panel'>
+          <!-- Форма товару -->
           <div class='admin-box'>
             <h2>Додати новий товар</h2>
             <form id='productForm' action='addProduct.php' method='POST' enctype='multipart/form-data'>
@@ -149,6 +160,7 @@ echo "        </tbody>
                   <select id='productCategoryId' name='productCategoryId'>
                     <option value=''>Оберіть категорію</option>";
 
+// Опції категорій
 foreach ($categories as $category) {
     $categoryId = (int)$category["category_id"];
     $categoryName = htmlspecialchars((string)$category["category_name"], ENT_QUOTES, "UTF-8");
@@ -200,9 +212,11 @@ echo "            </select>
             </form>
           </div>
 
+          <!-- Список товарів -->
           <div class='admin-box'>
             <h2>Список товарів</h2>
 
+            <!-- Фільтри -->
             <div class='filter-bar'>
               <div class='search-form'>
                 <input type='text' id='productsSearchInput' placeholder='Пошук за назвою товару...' />
@@ -213,6 +227,7 @@ echo "            </select>
                 <select id='productsBrandFilter'>
                   <option value='all'>Усі виробники</option>";
 
+// Фільтр виробників
 foreach ($brands as $brandItem) {
     $safeBrand = htmlspecialchars($brandItem, ENT_QUOTES, "UTF-8");
     echo "<option value='" . $safeBrand . "'>" . $safeBrand . "</option>";
@@ -224,6 +239,7 @@ echo "          </select>
                 <select id='productsCategoryFilter'>
                   <option value='all'>Усі категорії</option>";
 
+// Фільтр категорій
 foreach ($categories as $category) {
     echo "<option value='" . (int)$category["category_id"] . "'>" . htmlspecialchars((string)$category["category_name"], ENT_QUOTES, "UTF-8") . "</option>";
 }
@@ -233,6 +249,7 @@ echo "          </select>
               </div>
             </div>
 
+            <!-- Таблиця товарів -->
             <div class='table-box'>
               <table class='admin-table' id='productsTable'>
                 <thead>
@@ -249,6 +266,7 @@ echo "          </select>
                 </thead>
                 <tbody>";
 
+// Рядки товарів
 if ($totalProducts > 0) {
     foreach ($products as $row) {
         $productId = (int)$row["product_id"];
@@ -307,6 +325,7 @@ echo "          </tbody>
         </div>
       </div>
 
+      <!-- Футер -->
       <div class='footer'>© 2026 Грінченко Д.О.</div>
     </div>";
 

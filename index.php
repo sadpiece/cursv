@@ -1,9 +1,11 @@
 <?php
+// Шапка сторінки
 $pageTitle = "Головна";
 require_once "header.php";
 ?>
 
       <div class="content">
+        <!-- Банер -->
         <div class="banner-box">
           <div class="banner-info">
             <h1>Каталог дрібної побутової техніки</h1>
@@ -25,6 +27,7 @@ require_once "header.php";
           </div>
         </div>
 
+        <!-- Про нас -->
         <div class="about-info">
           <h2>Про нас</h2>
           <p class="about-subtitle">Інтернет-магазин побутової техніки</p>
@@ -32,6 +35,7 @@ require_once "header.php";
           <p>Наш каталог допомагає швидко підібрати побутову техніку для кухні, дому та догляду за собою за оптимальною ціною. Зручна навігація та фільтри дозволяють легко порівняти характеристики моделей і знайти оптимальне рішення для щоденних потреб.</p>
         </div>
 
+        <!-- Переваги -->
         <h2 class="section-heading">Чому обирають нас</h2>
         <div class="features-grid">
           <div class="feature-card">
@@ -63,6 +67,7 @@ require_once "header.php";
           </div>
         </div>
 
+        <!-- Контакти -->
         <div class="about-info">
           <h2>Контактна інформація</h2>
           <ul class="contacts-list">
@@ -74,10 +79,12 @@ require_once "header.php";
         </div>
       </div>
 
+      <!-- Футер -->
       <div class="footer">© 2026 Грінченко Д.О.</div>
     </div>
 
     <?php
+    // Закриття БД
     mysqli_close($db);
     ?>
   </body>

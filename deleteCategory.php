@@ -1,19 +1,23 @@
 <?php
+// Ініціалізація
 require_once "functions.php";
 requireAdmin();
 require_once "connect.php";
 
 $message = "";
 
+// Обробка POST
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $categoryId = 0;
     if (isset($_POST["id"])) {
         $categoryId = (int)$_POST["id"];
     }
 
+    // Валідація ID
     if ($categoryId <= 0) {
         $message = "Некоректний ідентифікатор категорії.";
     } else {
+        // Перевірка категорії
         $stmtCheck = executePrepared(
             $db,
             "SELECT `category_id` FROM `categories` WHERE `category_id` = ?",
@@ -32,6 +36,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             if (!$categoryExists) {
                 $message = "Категорію не знайдено або вона вже була видалена.";
             } else {
+                // Збір зображень
                 $imagesToDelete = [];
                 $stmtImages = executePrepared(
                     $db,
@@ -55,6 +60,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                 $isDeleted = false;
 
+                // Транзакція видалення
                 try {
                     mysqli_begin_transaction($db);
 
@@ -89,6 +95,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 }
 
                 if ($isDeleted) {
+                    // Видалення файлів
                     foreach ($imagesToDelete as $imgPath) {
                         deleteProductImage($imgPath);
                     }
@@ -121,6 +128,7 @@ mysqli_close($db);
 
   <body>
     <div class="main">
+      <!-- Вивід результату -->
       <div class="content">
         <h1 class="page-title">Результат видалення категорії</h1>
 
@@ -130,6 +138,7 @@ mysqli_close($db);
         </div>
       </div>
 
+      <!-- Футер -->
       <div class="footer">© 2026 Грінченко Д.О.</div>
     </div>
   </body>

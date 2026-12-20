@@ -1,4 +1,5 @@
 <?php
+// Ініціалізація
 require_once "functions.php";
 requireAdmin();
 require_once "connect.php";
@@ -6,6 +7,7 @@ require_once "connect.php";
 $message = "";
 $productId = 0;
 
+// ID товару
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if (isset($_POST["id"])) {
         $productId = (int)$_POST["id"];
@@ -16,7 +18,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 $submittedData = null;
 
+// Обробка POST
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    // Дані форми
     $formData = getProductFormData();
     $submittedData = $formData;
 
@@ -30,6 +34,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $isPromo = $formData["is_promo"];
     $description = $formData["description"];
 
+    // Довжина полів
     $nameLen = mb_strlen($productName, "UTF-8");
     $brandLen = mb_strlen($brand, "UTF-8");
     $descLen = mb_strlen($description, "UTF-8");
@@ -38,6 +43,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $sliderDescLen = mb_strlen($sliderDesc, "UTF-8");
     }
 
+    // Валідація полів
     if ($productId <= 0) {
         $message = "Некоректний ідентифікатор товару.";
     } elseif ($nameLen < 2 || $nameLen > 100) {
@@ -55,6 +61,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     } elseif ($descLen < 5 || $descLen > 2000) {
         $message = "Опис має містити від 5 до 2000 символів.";
     } else {
+        // Перевірка товару
         $stmtExisting = executePrepared(
             $db,
             "SELECT `image` FROM `products` WHERE `product_id` = ?",
@@ -72,6 +79,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         if (!$existingProduct) {
             $message = "Товар не знайдено або він вже був видалений.";
         } else {
+            // Перевірка категорії
             $stmtCat = executePrepared(
                 $db,
                 "SELECT `category_id` FROM `categories` WHERE `category_id` = ?",
@@ -91,6 +99,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             if (!$categoryExists) {
                 $message = "Обрана категорія не існує в базі даних.";
             } else {
+                // Завантаження фото
                 $oldImagePath = trim((string)$existingProduct["image"]);
                 $newImagePath = $oldImagePath;
                 $hasNewUpload = false;
@@ -121,6 +130,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     }
                 }
 
+                // Оновлення товару
                 if (!$fileError) {
                     $sqlUpdate = "UPDATE `products`
                                   SET `product_name` = ?, `brand` = ?, `category_id` = ?, `price` = ?,
@@ -150,6 +160,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     if ($stmtUpdate) {
                         mysqli_stmt_close($stmtUpdate);
 
+                        // Видалення старого
                         if ($hasNewUpload && $oldImagePath !== "" && $oldImagePath !== $newImagePath) {
                             deleteProductImage($oldImagePath);
                         }
@@ -158,6 +169,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         header("Location: admin.php#tab-products");
                         exit;
                     } else {
+                        // Відкат фото
                         if ($hasNewUpload && $newImagePath !== $oldImagePath) {
                             deleteProductImage($newImagePath);
                         }
@@ -169,6 +181,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 }
 
+// Запит товару
 $product = null;
 if ($productId > 0) {
     $stmtGet = executePrepared(
@@ -188,6 +201,7 @@ if ($productId > 0) {
     }
 }
 
+// Шапка сторінки
 $pageTitle = "Редагування товару";
 $extraCss = "css/admin.css";
 require_once "header.php";
@@ -195,6 +209,7 @@ require_once "header.php";
 
       <div class="content">
         <?php
+        // Товар відсутній
         if (!$product) {
             echo "<h1 class='page-title'>Товар не знайдено</h1>
                   <div class='specs-box'>
@@ -202,6 +217,7 @@ require_once "header.php";
                     <a href='admin.php#tab-products' class='btn btn-dark'>Повернутися до адмін-панелі</a>
                   </div>";
         } else {
+            // Підготовка даних
             $currentName = (string)$product["product_name"];
             $currentBrand = (string)$product["brand"];
             $currentCategoryId = (int)$product["category_id"];
@@ -219,6 +235,7 @@ require_once "header.php";
             $currentDescription = (string)$product["description"];
             $currentImage = htmlspecialchars((string)$product["image"], ENT_QUOTES, "UTF-8");
 
+            // Збереження вводу
             if ($submittedData !== null) {
                 $currentName = $submittedData["product_name"];
                 $currentBrand = $submittedData["brand"];
@@ -239,6 +256,7 @@ require_once "header.php";
                 $currentDescription = $submittedData["description"];
             }
 
+            // Екранування даних
             $safeName = htmlspecialchars($currentName, ENT_QUOTES, "UTF-8");
             $safeBrand = htmlspecialchars($currentBrand, ENT_QUOTES, "UTF-8");
             $safePrice = htmlspecialchars($currentPrice, ENT_QUOTES, "UTF-8");
@@ -258,12 +276,14 @@ require_once "header.php";
 
             echo "<h1 class='page-title'>Редагування товару #" . (int)$product["product_id"] . "</h1>";
 
+            // Повідомлення помилки
             if ($message !== "") {
                 echo "<div class='specs-box'>
                         <p class='error'>" . htmlspecialchars($message, ENT_QUOTES, "UTF-8") . "</p>
                       </div>";
             }
 
+            // Форма редагування
             echo "<div class='admin-box'>
                     <h2>Зміна даних товару</h2>
                     <form id='productForm' data-edit='true' action='editProduct.php?id=" . (int)$product["product_id"] . "' method='POST' enctype='multipart/form-data'>
@@ -287,6 +307,7 @@ require_once "header.php";
                           <select id='productCategoryId' name='productCategoryId'>
                             <option value=''>Оберіть категорію</option>";
 
+            // Опції категорій
             foreach ($navCategories as $category) {
                 $catId = (int)$category["category_id"];
                 $catName = htmlspecialchars((string)$category["category_name"], ENT_QUOTES, "UTF-8");
@@ -332,11 +353,13 @@ require_once "header.php";
                         <p class='error' id='productDescError'></p>
                       </div>
 
+                      <!-- Поточне фото -->
                       <div class='form-group'>
                         <p>Поточне фото товару:</p>
                         <img src='" . $currentImage . "' width='120' alt='Поточне фото товару' />
                       </div>
 
+                      <!-- Нове фото -->
                       <div class='form-group'>
                         <label for='productImage'>Нове фото товару (необов'язково):</label>
                         <input type='file' id='productImage' name='productImage' accept='image/*' />
@@ -349,10 +372,12 @@ require_once "header.php";
                   </div>";
         }
 
+        // Закриття БД
         mysqli_close($db);
         ?>
       </div>
 
+      <!-- Футер -->
       <div class="footer">© 2026 Грінченко Д.О.</div>
     </div>
 

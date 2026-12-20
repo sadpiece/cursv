@@ -1,6 +1,8 @@
 <?php
+// Старт сесії
 session_start();
 
+// Перевірка сесії
 if (isset($_SESSION["user_id"])) {
     if (isset($_SESSION["role"]) && (int)$_SESSION["role"] === 1) {
         header("Location: admin.php");
@@ -11,6 +13,7 @@ if (isset($_SESSION["user_id"])) {
     }
 }
 
+// Шапка
 $pageTitle = "Реєстрація";
 require_once "header.php";
 ?>
@@ -19,6 +22,7 @@ require_once "header.php";
       <div class="content">
         <h1 class="page-title">Створення облікового запису</h1>
 
+        <!-- Форма реєстрації -->
         <div class="auth-wrap">
           <div class="auth-box">
             <h2>Реєстрація</h2>
@@ -62,9 +66,11 @@ require_once "header.php";
     </div>
 
     <?php
+      // Закриття БД
       mysqli_close($db);
     ?>
 
+    <!-- Скрипти -->
     <script src="js/auth.js"></script>
   </body>
 </html>

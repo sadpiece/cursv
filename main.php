@@ -1,10 +1,13 @@
 <?php
+// Перевірка доступу
 require_once "functions.php";
 requireLogin();
 
+// Шапка
 $pageTitle = "Головна сторінка";
 require_once "header.php";
 
+// Дані слайдера
 $sliderSql = "SELECT product_id, product_name, brand, price, old_price, description, slider_desc, image
               FROM products
               WHERE is_slider = 1
@@ -18,6 +21,7 @@ if ($sliderResult) {
     }
 }
 
+// Дані товарів
 $featuredSql = "SELECT product_id, product_name, brand, price, old_price, is_promo, image
                 FROM products
                 WHERE is_promo = 1 OR (old_price IS NOT NULL AND old_price > price)
@@ -33,8 +37,10 @@ if ($featuredResult) {
 }
 ?>
 
+      <!-- Основний контент -->
       <div class="content">
         <?php
+        // Слайдер
         $slidesCount = count($slides);
         if ($slidesCount > 0) {
             echo "<div class='slider' id='mainSlider'>
@@ -74,6 +80,7 @@ if ($featuredResult) {
 
             echo "  </div>";
 
+            // Кнопки слайдера
             if ($slidesCount > 1) {
                 echo "<button type='button' class='slider-btn prev' id='prevSlideBtn' aria-label='Попередній слайд'>&#10094;</button>
                       <button type='button' class='slider-btn next' id='nextSlideBtn' aria-label='Наступний слайд'>&#10095;</button>
@@ -94,9 +101,11 @@ if ($featuredResult) {
         }
         ?>
 
+        <!-- Список товарів -->
         <h1 class="page-title">Популярні та акційні пропозиції</h1>
 
         <?php
+        // Картки товарів
         if (count($featuredProducts) > 0) {
             echo "<div class='products-grid'>";
 
@@ -139,13 +148,16 @@ if ($featuredResult) {
                   </div>";
         }
 
+        // Закриття БД
         mysqli_close($db);
         ?>
       </div>
 
+      <!-- Футер -->
       <div class="footer">© 2026 Грінченко Д.О.</div>
     </div>
 
+    <!-- Скрипти -->
     <script src="js/slider.js"></script>
   </body>
 </html>

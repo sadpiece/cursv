@@ -1,6 +1,8 @@
 <?php
+// Режим помилок
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
+// Підключення БД
 try {
     $db = mysqli_init();
     mysqli_options($db, MYSQLI_OPT_INT_AND_FLOAT_NATIVE, 1);

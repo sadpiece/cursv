@@ -1,5 +1,6 @@
 <?php
 
+// Рядок POST
 function getPostString($key)
 {
     if (isset($_POST[$key])) {
@@ -8,6 +9,7 @@ function getPostString($key)
     return "";
 }
 
+// Ціле POST
 function getPostInt($key)
 {
     if (isset($_POST[$key])) {
@@ -16,6 +18,7 @@ function getPostInt($key)
     return 0;
 }
 
+// Підготовлений запит
 function executePrepared($db, $sql, $types = "", $params = [])
 {
     try {
@@ -39,6 +42,7 @@ function executePrepared($db, $sql, $types = "", $params = [])
     }
 }
 
+// Дані форми
 function getProductFormData()
 {
     $productName = getPostString("productName");
@@ -93,8 +97,10 @@ function getProductFormData()
     ];
 }
 
+// Валідація фото
 function validateProductImage($file, $isRequired = true)
 {
+    // Наявність файлу
     if (!is_array($file) || !isset($file["error"]) || $file["error"] === UPLOAD_ERR_NO_FILE) {
         if ($isRequired) {
             return [
@@ -122,6 +128,7 @@ function validateProductImage($file, $isRequired = true)
 
     $errorCode = (int)$file["error"];
 
+    // Помилки завантаження
     if ($errorCode !== UPLOAD_ERR_OK || $tmpPath === "" || !is_uploaded_file($tmpPath)) {
         $errorMessages = [
             UPLOAD_ERR_INI_SIZE => "Розмір файлу перевищив значення upload_max_filesize в конфігурації PHP.",
@@ -147,6 +154,7 @@ function validateProductImage($file, $isRequired = true)
         ];
     }
 
+    // Розмір файлу
     $maxBytes = 5 * 1024 * 1024;
     $fileSize = 0;
     if (isset($file["size"])) {
@@ -163,6 +171,7 @@ function validateProductImage($file, $isRequired = true)
         ];
     }
 
+    // Перевірка типу
     $allowedMimeTypes = [
         "image/jpeg" => "jpg",
         "image/png" => "png",
@@ -190,6 +199,7 @@ function validateProductImage($file, $isRequired = true)
         ];
     }
 
+    // Перевірка зображення
     $imageInfo = getimagesize($tmpPath);
     if ($imageInfo === false) {
         return [
@@ -212,6 +222,7 @@ function validateProductImage($file, $isRequired = true)
     ];
 }
 
+// Збереження фото
 function saveProductImage($tmpPath, $extension, $productId)
 {
     $uploadDir = "uploads";
@@ -229,6 +240,7 @@ function saveProductImage($tmpPath, $extension, $productId)
     return $targetPath;
 }
 
+// Видалення фото
 function deleteProductImage($imagePath)
 {
     $path = trim((string)$imagePath);
@@ -238,6 +250,7 @@ function deleteProductImage($imagePath)
     return false;
 }
 
+// Перевірка адміна
 function requireAdmin()
 {
     if (session_status() === PHP_SESSION_NONE) {
@@ -253,6 +266,7 @@ function requireAdmin()
     }
 }
 
+// Перевірка входу
 function requireLogin()
 {
     if (session_status() === PHP_SESSION_NONE) {
@@ -265,6 +279,7 @@ function requireLogin()
     }
 }
 
+// Формат ціни
 function formatPrice($price)
 {
     $formatted = number_format((float)$price, 2, ".", " ");
@@ -272,6 +287,7 @@ function formatPrice($price)
     return $formatted . " грн";
 }
 
+// Бейдж товару
 function getProductBadge($isPromo, $price, $oldPrice)
 {
     if ((int)$isPromo === 1) {
@@ -283,6 +299,7 @@ function getProductBadge($isPromo, $price, $oldPrice)
     return "";
 }
 
+// Повна ціна
 function formatPriceWithOld($price, $oldPrice)
 {
     $html = formatPrice($price);

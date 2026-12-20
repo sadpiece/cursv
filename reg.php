@@ -1,11 +1,14 @@
 <?php
+// Підключення файлів
 require_once "functions.php";
 require_once "connect.php";
 
 $message = "";
 $isSuccess = false;
 
+// Обробка форми
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    // Дані форми
     $userName = getPostString("name");
     $email = mb_strtolower(getPostString("email"), "UTF-8");
 
@@ -23,6 +26,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $nameLen = mb_strlen($userName, "UTF-8");
     $passLen = mb_strlen($password, "UTF-8");
 
+    // Валідація
     if ($userName === "" || $email === "" || trim($password) === "") {
         $message = "Заповніть усі обов'язкові поля форми.";
     } elseif ($nameLen < 2 || $nameLen > 50 || !preg_match("/^[a-zA-Zа-яА-ЯіІїЇєЄґҐ'\s-]+$/u", $userName)) {
@@ -34,6 +38,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     } elseif ($password !== $passwordConfirm) {
         $message = "Введені паролі не співпадають.";
     } else {
+        // Перевірка email
         $stmtCheck = executePrepared(
             $db,
             "SELECT `user_id` FROM `users` WHERE `email` = ?",
@@ -52,6 +57,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             if ($userExists) {
                 $message = "Користувач із таким E-mail вже зареєстрований.";
             } else {
+                // Додавання користувача
                 $passwordHash = password_hash($password, PASSWORD_BCRYPT);
 
                 $stmtInsert = executePrepared(
@@ -77,6 +83,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $message = "Дані не передано. Спочатку заповніть форму реєстрації.";
 }
 
+// Закриття БД
 mysqli_close($db);
 ?>
 <!DOCTYPE html>
@@ -90,9 +97,11 @@ mysqli_close($db);
 
   <body>
     <div class="main">
+      <!-- Основний контент -->
       <div class="content">
         <h1 class="page-title">Результат обробки форми реєстрації</h1>
 
+        <!-- Повідомлення -->
         <div class="specs-box">
           <p><?php echo htmlspecialchars($message); ?></p><br />
           <?php
@@ -105,6 +114,7 @@ mysqli_close($db);
         </div>
       </div>
 
+      <!-- Футер -->
       <div class="footer">© 2026 Грінченко Д.О.</div>
     </div>
   </body>
