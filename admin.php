@@ -141,7 +141,8 @@ echo "        </tbody>
           <!-- Форма товару -->
           <div class='admin-box'>
             <h2>Додати новий товар</h2>
-            <form id='productForm' action='addProduct.php' method='POST' enctype='multipart/form-data'>
+
+            <form id='productForm' action='addProduct.php' method='POST' enctype='multipart/form-data' novalidate>
               <div class='admin-form-grid'>
                 <div class='form-group'>
                   <label for='productName'>Назва товару:</label>

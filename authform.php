@@ -25,7 +25,7 @@ require_once "header.php";
           <!-- Форма входу -->
           <div class="auth-box">
             <h2>Авторизація</h2>
-            <form name="loginForm" action="auth.php" method="POST" onsubmit="return validateLogin()">
+            <form name="loginForm" action="auth.php" method="POST" onsubmit="return validateLogin()" novalidate>
               <div class="form-group">
                 <label for="email">Email:</label>
                 <input type="email" id="email" name="email" placeholder="example@mail.com" />

@@ -286,7 +286,7 @@ require_once "header.php";
             // Форма редагування
             echo "<div class='admin-box'>
                     <h2>Зміна даних товару</h2>
-                    <form id='productForm' data-edit='true' action='editProduct.php?id=" . (int)$product["product_id"] . "' method='POST' enctype='multipart/form-data'>
+                    <form id='productForm' data-edit='true' action='editProduct.php?id=" . (int)$product["product_id"] . "' method='POST' enctype='multipart/form-data' novalidate>
                       <input type='hidden' name='id' value='" . (int)$product["product_id"] . "' />
 
                       <div class='admin-form-grid'>

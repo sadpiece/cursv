@@ -26,7 +26,7 @@ require_once "header.php";
         <div class="auth-wrap">
           <div class="auth-box">
             <h2>Реєстрація</h2>
-            <form name="regForm" action="reg.php" method="POST" onsubmit="return validateRegister()">
+            <form name="regForm" action="reg.php" method="POST" onsubmit="return validateRegister()" novalidate>
               <div class="form-group">
                 <label for="regName">Ім'я:</label>
                 <input type="text" id="regName" name="name" placeholder="Введіть ваше ім'я" />
