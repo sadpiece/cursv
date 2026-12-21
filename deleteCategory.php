@@ -89,7 +89,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     } else {
                         mysqli_rollback($db);
                     }
-                } catch (Throwable $e) {
+                } catch (mysqli_sql_exception $e) {
                     mysqli_rollback($db);
                     $isDeleted = false;
                 }

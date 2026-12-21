@@ -70,13 +70,7 @@ require_once "header.php";
                 $promoStatusText = $badgeText;
             }
 
-            echo "<!-- Хлібні крихти -->
-                  <div class='path'>
-                    <a href='main.php'>Головна</a> /
-                    <a href='" . $catLink . "'>" . $catName . "</a> /
-                    <b>" . $prodName . "</b>
-                  </div>
-
+            echo "
                   <!-- Картка товару -->
                   <div class='product-box'>
                     <!-- Фото -->
@@ -98,7 +92,7 @@ require_once "header.php";
                       <p class='short-desc'>" . $prodDesc . "</p>
 
                       <div class='product-actions'>
-                        <a href='catalog.php' class='btn btn-dark'>Повернутися до каталогу</a>
+                        <a href='catalog.php' class='btn btn-dark'>Повернутися</a>
                       </div>
 
                       <!-- Доставка -->

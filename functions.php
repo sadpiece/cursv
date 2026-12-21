@@ -1,6 +1,5 @@
 <?php
 
-// Рядок POST
 function getPostString($key)
 {
     if (isset($_POST[$key])) {
@@ -9,14 +8,6 @@ function getPostString($key)
     return "";
 }
 
-// Ціле POST
-function getPostInt($key)
-{
-    if (isset($_POST[$key])) {
-        return (int)$_POST[$key];
-    }
-    return 0;
-}
 
 // Підготовлений запит
 function executePrepared($db, $sql, $types = "", $params = [])
@@ -47,7 +38,10 @@ function getProductFormData()
 {
     $productName = getPostString("productName");
     $brand = getPostString("productBrand");
-    $categoryId = getPostInt("productCategoryId");
+    $categoryId = 0;
+    if (isset($_POST["productCategoryId"])) {
+        $categoryId = (int)$_POST["productCategoryId"];
+    }
 
     $rawPrice = getPostString("productPrice");
     if (is_numeric($rawPrice)) {
@@ -82,7 +76,7 @@ function getProductFormData()
         $isPromo = 1;
     }
 
-    $description = str_replace("\r\n", "\n", getPostString("productDesc"));
+    $description = getPostString("productDesc");
 
     return [
         "product_name" => $productName,
@@ -134,7 +128,6 @@ function validateProductImage($file, $isRequired = true)
             UPLOAD_ERR_INI_SIZE => "Розмір файлу перевищив значення upload_max_filesize в конфігурації PHP.",
             UPLOAD_ERR_FORM_SIZE => "Розмір завантажуваного файлу перевищив значення MAX_FILE_SIZE в HTML-формі.",
             UPLOAD_ERR_PARTIAL => "Завантажуваний файл був одержаний тільки частково.",
-            UPLOAD_ERR_NO_FILE => "Файл не був завантажений.",
             UPLOAD_ERR_NO_TMP_DIR => "Відсутня тимчасова папка.",
             UPLOAD_ERR_CANT_WRITE => "Не вдалося записати файл на диск.",
             UPLOAD_ERR_EXTENSION => "PHP-розширення зупинило завантаження файлу."
@@ -186,7 +179,6 @@ function validateProductImage($file, $isRequired = true)
         if (is_string($mimeResult)) {
             $detectedMime = $mimeResult;
         }
-        finfo_close($finfo);
     }
 
     if (!isset($allowedMimeTypes[$detectedMime])) {
@@ -227,7 +219,7 @@ function saveProductImage($tmpPath, $extension, $productId)
 {
     $uploadDir = "uploads";
     if (!is_dir($uploadDir)) {
-        mkdir($uploadDir, 0755, true);
+        mkdir($uploadDir);
     }
 
     $fileName = "product" . (int)$productId . "." . $extension;

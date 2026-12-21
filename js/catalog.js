@@ -105,7 +105,7 @@ function resetCatalogFilters() {
   }
 
   // Очищення URL
-  if (window.history && window.history.replaceState && window.location.search !== "") {
+  if (window.location.search !== "") {
     window.history.replaceState(null, "", window.location.pathname);
   }
 

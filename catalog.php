@@ -13,21 +13,7 @@ if (isset($_GET["category"])) {
 }
 
 // Список категорій
-if (isset($navCategories)) {
-    $categories = $navCategories;
-} else {
-    $categoriesSql = "SELECT category_id, category_name
-                      FROM categories
-                      ORDER BY category_id ASC";
-    $categoriesResult = mysqli_query($db, $categoriesSql);
-
-    $categories = [];
-    if ($categoriesResult) {
-        while ($categoryRow = mysqli_fetch_assoc($categoriesResult)) {
-            $categories[] = $categoryRow;
-        }
-    }
-}
+$categories = $navCategories;
 
 // Запит товарів
 $productsSql = "SELECT product_id, product_name, brand, category_id,
@@ -51,7 +37,7 @@ if ($productsResult) {
     }
 }
 
-$brands = array_values($brandsMap);
+$brands = $brandsMap;
 sort($brands);
 $totalProducts = count($products);
 ?>

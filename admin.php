@@ -31,7 +31,7 @@ if ($productsResult) {
     }
 }
 
-$brands = array_values($brandsMap);
+$brands = $brandsMap;
 sort($brands);
 $totalProducts = count($products);
 
@@ -192,7 +192,6 @@ echo "            </select>
 
               <div class='form-group checkbox-group'>
                 <label><input type='checkbox' name='isSlider' value='1' /> Показувати товар у слайдері</label>
-                &nbsp;&nbsp;&nbsp;
                 <label><input type='checkbox' name='isPromo' value='1' /> Позначити як «Хіт продажу»</label>
               </div>
 

@@ -26,9 +26,7 @@ function openAdminTab(tabId, clickedButton) {
     activeBtn.classList.add("active");
   }
 
-  if (window.history && window.history.replaceState) {
-    window.history.replaceState(null, "", "#" + tabId);
-  }
+  window.history.replaceState(null, "", "#" + tabId);
 }
 
 // Початкова вкладка
@@ -36,10 +34,6 @@ function activateInitialAdminTab() {
   let tabId = window.location.hash.replace("#", "").trim();
   if (!tabId) {
     return;
-  }
-
-  if (!tabId.startsWith("tab-")) {
-    tabId = "tab-" + tabId;
   }
 
   openAdminTab(tabId);
@@ -265,10 +259,7 @@ function initAdminEvents() {
   const deleteForms = document.getElementsByClassName("confirm-delete-form");
   for (let i = 0; i < deleteForms.length; i++) {
     deleteForms[i].addEventListener("submit", function (event) {
-      let confirmMessage = deleteForms[i].getAttribute("data-confirm");
-      if (!confirmMessage) {
-        confirmMessage = "Ви впевнені?";
-      }
+      const confirmMessage = deleteForms[i].getAttribute("data-confirm");
       if (!window.confirm(confirmMessage)) {
         event.preventDefault();
       }
@@ -296,10 +287,8 @@ function initAdminEvents() {
 }
 
 
-
 // Ініціалізація
 document.addEventListener("DOMContentLoaded", function () {
   activateInitialAdminTab();
   initAdminEvents();
 });
-window.addEventListener("hashchange", activateInitialAdminTab);

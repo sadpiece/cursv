@@ -343,7 +343,6 @@ require_once "header.php";
 
                       <div class='form-group checkbox-group'>
                         <label><input type='checkbox' name='isSlider' value='1'" . $isSliderChecked . " /> Показувати товар у слайдері</label>
-                        &nbsp;&nbsp;&nbsp;
                         <label><input type='checkbox' name='isPromo' value='1'" . $isPromoChecked . " /> Позначити як «Хіт продажу»</label>
                       </div>
 
