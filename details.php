@@ -92,7 +92,7 @@ require_once "header.php";
                       <p class='short-desc'>" . $prodDesc . "</p>
 
                       <div class='product-actions'>
-                        <a href='catalog.php' class='btn btn-dark'>Повернутися</a>
+                        <a href='catalog.php' class='btn btn-dark'>Перейти до каталогу</a>
                       </div>
 
                       <!-- Доставка -->

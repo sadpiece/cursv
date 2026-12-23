@@ -17,7 +17,6 @@ function initSlider() {
 
   // Поточний стан
   let currentIndex = 0;
-  let autoSlideTimer = null;
 
   // Показ слайда
   function showSlide(index) {
@@ -43,34 +42,16 @@ function initSlider() {
     }
   }
 
-  // Автопрокрутка
-  function startAutoSlide() {
-    stopAutoSlide();
-    autoSlideTimer = window.setInterval(function () {
-      showSlide(currentIndex + 1);
-    }, 5000);
-  }
-
-  // Зупинка таймера
-  function stopAutoSlide() {
-    if (autoSlideTimer !== null) {
-      window.clearInterval(autoSlideTimer);
-      autoSlideTimer = null;
-    }
-  }
-
   // Кнопки перемикання
   if (prevBtn) {
     prevBtn.addEventListener("click", function () {
       showSlide(currentIndex - 1);
-      startAutoSlide();
     });
   }
 
   if (nextBtn) {
     nextBtn.addEventListener("click", function () {
       showSlide(currentIndex + 1);
-      startAutoSlide();
     });
   }
 
@@ -81,16 +62,9 @@ function initSlider() {
       const targetIndex = Number(slideAttr);
       if (!Number.isNaN(targetIndex)) {
         showSlide(targetIndex);
-        startAutoSlide();
       }
     });
   }
-
-  // Події миші
-  slider.addEventListener("mouseenter", stopAutoSlide);
-  slider.addEventListener("mouseleave", startAutoSlide);
-
-  startAutoSlide();
 }
 
 // Ініціалізація

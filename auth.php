@@ -34,8 +34,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             // Перевірка пароля
             if ($user && password_verify($password, $user["password"])) {
                 // Дані сесії
-                session_regenerate_id(true);
-
                 $_SESSION["user_id"] = (int)$user["user_id"];
                 $_SESSION["user_name"] = $user["user_name"];
                 $_SESSION["role"] = (int)$user["role"];
@@ -53,8 +51,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             } else {
                 $message = "Неправильний email або пароль.";
             }
-        } else {
-            $message = "Помилка запиту до бази даних.";
         }
     }
 } else {
